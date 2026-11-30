@@ -1,3 +1,5 @@
+import sqlite3
+
 from flask import Flask, g, request
 
 from asset_service import repository as assets
@@ -21,6 +23,22 @@ BASE_ROUTE = "/Youssef-Al-Hajj-Youness/incidents"
 
 app = Flask(__name__)
 register_error_handlers(app)
+
+DATABASE_UNAVAILABLE_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY,
+    sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL,
+}
+
+
+@app.errorhandler(sqlite3.OperationalError)
+def handle_database_error(error):
+    code = getattr(error, "sqlite_errorcode", None)
+    if code is not None and (code & 0xff) in DATABASE_UNAVAILABLE_CODES:
+        app.logger.warning("Incident database unavailable (SQLite code %s)", code)
+        return error_response("Incident data store is unavailable", 503)
+
+    app.logger.exception("Unexpected error: %s", error)
+    return error_response("Internal server error", 500)
 
 
 class IncidentAccessError(ApiError):
