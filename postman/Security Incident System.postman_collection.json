@@ -11224,9 +11224,1171 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Service 8 - Sprint II Verification",
+      "description": "Use docs/s8-sprint2/README.md to run the S8 demonstration against isolated data.",
+      "item": [
+        {
+          "name": "01 S8 Operations and HTTP Errors",
+          "item": [
+            {
+              "name": "Create notification",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Create an unread alert for the seeded recipient.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"S8 lifecycle demo\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.variables.set(\"s8_created_id\", payload.data.notification_id);",
+                      "pm.test(\"Initially unread\", () => pm.expect(payload.data.status).to.eql(\"Unread\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Recipient retrieves notification",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/{{s8_created_id}}",
+                "description": "Authenticate as the intended recipient.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_recipient_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Another user cannot read private notification",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/{{s8_created_id}}",
+                "description": "Exercise the existing recipient restriction.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_analyst_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Retrieve recipient history",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/user/{{s8_recipient_id}}",
+                "description": "Return the authenticated user's notification history.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_recipient_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Filter notifications",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "Search by severity as an administrator.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Mark notification read",
+              "request": {
+                "method": "PUT",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/{{s8_created_id}}/read",
+                "description": "Persist the initial read timestamp.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_recipient_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.variables.set(\"s8_original_read_date\", payload.data.read_date);",
+                      "pm.test(\"Read timestamp recorded\", () => pm.expect(payload.data.read_date).to.be.a(\"string\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Repeat read operation",
+              "request": {
+                "method": "PUT",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/{{s8_created_id}}/read",
+                "description": "Verify that the initial read timestamp is unchanged.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_recipient_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.test(\"Timestamp preserved\", () => pm.expect(payload.data.read_date).to.eql(pm.variables.get(\"s8_original_read_date\")));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete notification",
+              "request": {
+                "method": "DELETE",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/{{s8_created_id}}",
+                "description": "Delete the demonstration record with administrator permission.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Missing notification",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/{{s8_created_id}}",
+                "description": "Read the deleted notification as an administrator.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Missing fields",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Send an authenticated create request missing required fields.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Incomplete\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Missing authentication",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/user/{{s8_recipient_id}}",
+                "description": "Call the protected history route with no token.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Wrong role cannot create",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Attempt creation as a regular recipient.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_recipient_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Role-rejected example\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "02 S8 Burst and Isolation",
+          "item": [
+            {
+              "name": "First create permitted",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "The configured create limit is two.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Allowed create 1\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Second create reaches limit",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "The last permitted request reaches the boundary.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Allowed create 2\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Third create throttled",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Changing the recipient leaves the authenticated user's quota unchanged.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_analyst_id}}, \"title\": \"Rejected create\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.test(\"Positive Retry-After in delta seconds\", () => pm.expect(retry).to.match(/^[1-9][0-9]*$/));",
+                      "pm.test(\"Redacted quota message\", () => pm.expect(payload.message).to.eql(\"Notification request limit exceeded\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Second administrator can create",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Another authenticated user has an independent quota.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_second_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Independent account create\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Search 1 permitted",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "Use the independent search quota of three.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Search 2 permitted",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "Use the independent search quota of three.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Search 3 permitted",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "Use the independent search quota of three.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Fourth search throttled",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "The search quota also returns a Retry-After header.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.test(\"Positive Retry-After in delta seconds\", () => pm.expect(retry).to.match(/^[1-9][0-9]*$/));",
+                      "pm.test(\"Redacted quota message\", () => pm.expect(payload.message).to.eql(\"Notification request limit exceeded\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Second administrator can search",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "Another administrator retains their search allowance.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_second_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "03 S8 Recovered",
+          "item": [
+            {
+              "name": "Create resumes after expiry",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Run after the configured create window expires.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Create after expiry\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Search resumes after expiry",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications/search?severity_level=High",
+                "description": "Run after the configured search window expires.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "04 S8 Changed Limit",
+          "item": [
+            {
+              "name": "First create at changed limit",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "Use the container configured with create limit one.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Changed limit allowed\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Second create throttled at changed limit",
+              "request": {
+                "method": "POST",
+                "url": "{{s8_sprint_base_url}}/Youssef-Al-Hajj-Youness/notifications",
+                "description": "The revised limit rejects the second request.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"user_id\": {{s8_recipient_id}}, \"title\": \"Changed limit rejected\", \"message\": \"Review the sample alert.\", \"notification_type\": \"Security Alert\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.test(\"Positive Retry-After in delta seconds\", () => pm.expect(retry).to.match(/^[1-9][0-9]*$/));",
+                      "pm.test(\"Redacted quota message\", () => pm.expect(payload.message).to.eql(\"Notification request limit exceeded\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "05 S8 Controlled Server Error",
+          "item": [
+            {
+              "name": "Private server error is redacted",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_fault_base_url}}/Youssef-Al-Hajj-Youness/notifications/user/{{s8_recipient_id}}",
+                "description": "Real HTTP to the disposable process with an injected repository fault.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.test(\"Generic client message\", () => pm.expect(payload.message).to.eql(\"Internal server error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "06 S8 Database Outage",
+          "item": [
+            {
+              "name": "Unavailable SQLite data store",
+              "request": {
+                "method": "GET",
+                "url": "{{s8_sprint_fault_base_url}}/Youssef-Al-Hajj-Youness/notifications/user/{{s8_recipient_id}}",
+                "description": "Real HTTP to the isolated process whose SQLite path cannot be opened.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{s8_admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const retry = pm.response.headers.get(\"Retry-After\");",
+                      "pm.test(\"Generic dependency message\", () => pm.expect(payload.message).to.eql(\"Notification data store is unavailable\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, retry_after: retry, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
+    {
+      "key": "s8_sprint_base_url",
+      "value": "http://127.0.0.1:5008"
+    },
+    {
+      "key": "s8_sprint_fault_base_url",
+      "value": "http://127.0.0.1:15018"
+    },
     {
       "key": "s3_sprint_base_url",
       "value": "http://127.0.0.1:5003"
