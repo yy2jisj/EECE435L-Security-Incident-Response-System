@@ -3,7 +3,8 @@
 from contextlib import contextmanager
 import socket
 import sqlite3
-from threading import Thread
+from threading import Event, Thread
+import time
 from unittest.mock import Mock
 
 import pytest
@@ -109,3 +110,31 @@ def test_s1_requires_its_expected_http_route(client, monkeypatch, status, allowe
     result = client.get(f"{PROBE_ROUTE}/ready")
     assert result.status_code == 503
     assert result.get_json()["data"]["dependencies"]["s1"] == "unavailable"
+
+
+
+def test_readiness_deadline_includes_slow_name_resolution(client, monkeypatch):
+    started = Event()
+    release = Event()
+
+    def slow_request(*args, **kwargs):
+        started.set()
+        release.wait(timeout=4)
+        raise requests.ConnectionError("Simulated DNS failure")
+
+    options = Mock(side_effect=slow_request)
+    monkeypatch.setattr(health, "S1_DEADLINE", 0.04)
+    monkeypatch.setattr(health.requests, "options", options)
+    try:
+        begin = time.monotonic()
+        response = client.get(f"{PROBE_ROUTE}/ready")
+        elapsed = time.monotonic() - begin
+        assert started.is_set()
+        assert response.status_code == 503
+        assert elapsed < 1
+        assert client.get(f"{PROBE_ROUTE}/ready").status_code == 503
+        assert client.get(f"{PROBE_ROUTE}/live").status_code == 200
+        options.assert_called_once()
+    finally:
+        release.set()
+        assert health._s1_inflight.result(timeout=2) is False
