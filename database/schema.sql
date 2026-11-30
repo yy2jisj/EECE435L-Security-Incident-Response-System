@@ -206,3 +206,6 @@ CREATE TRIGGER IF NOT EXISTS threat_revision_delete
 AFTER DELETE ON threats BEGIN
     UPDATE threat_catalogue_revision SET revision = revision + 1 WHERE singleton = 1;
 END;
+
+-- The log search API filters timestamps by their SQLite calendar date.
+CREATE INDEX IF NOT EXISTS logs_by_calendar_day ON logs(date(timestamp));
