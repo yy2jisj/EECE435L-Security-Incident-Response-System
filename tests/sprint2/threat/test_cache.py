@@ -51,3 +51,16 @@ def test_mutations_and_authorization_on_warm_reads(identities):
     with get_connection() as conn:
         conn.execute("DROP TABLE threat_catalogue_revision")
     read([], "BYPASS")
+
+
+def test_replacement_database_at_same_path_does_not_reuse_catalogue(identities):
+    from common.db import init_schema
+
+    client = app.test_client()
+    admin = identities[config.ROLE_ADMIN]
+    assert client.get(BASE_ROUTE, headers=admin).headers["X-Cache"] == "MISS"
+    with get_connection() as conn:
+        conn.execute("DROP TABLE threat_catalogue_revision")
+        conn.execute("DROP TABLE threat_catalogue_identity")
+    init_schema()
+    assert client.get(BASE_ROUTE, headers=admin).headers["X-Cache"] == "MISS"

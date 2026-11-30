@@ -189,6 +189,11 @@ ON response_action_history (action_id, history_id);
 
 
 -- Every catalogue write changes its revision in the same transaction.
+CREATE TABLE IF NOT EXISTS threat_catalogue_identity (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    database_id TEXT NOT NULL
+);
+INSERT OR IGNORE INTO threat_catalogue_identity VALUES (1, lower(hex(randomblob(16))));
 CREATE TABLE IF NOT EXISTS threat_catalogue_revision (
     singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
     revision INTEGER NOT NULL DEFAULT 0

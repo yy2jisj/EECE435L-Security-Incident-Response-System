@@ -100,14 +100,16 @@ def get_all_threats():
 
     if app.config.get("THREAT_CACHE_ENABLED", True):
         try:
-            revision = fetch_one("SELECT revision FROM threat_catalogue_revision WHERE singleton = 1")
+            revision = fetch_one("SELECT database_id, revision FROM threat_catalogue_revision "
+                                 "JOIN threat_catalogue_identity USING (singleton)")
         except sqlite3.OperationalError as error:
             # Pre-Sprint II databases can serve reads until the next schema bootstrap.
-            if str(error) != "no such table: threat_catalogue_revision":
+            if str(error) not in {"no such table: threat_catalogue_revision",
+                                  "no such table: threat_catalogue_identity"}:
                 raise
             revision = None
         if revision:
-            body, status = catalogue_cache.read((config.DB_PATH, revision["revision"]), serialize)
+            body, status = catalogue_cache.read((revision["database_id"], revision["revision"]), serialize)
         else:
             body, status = serialize(), "BYPASS"
     else:
