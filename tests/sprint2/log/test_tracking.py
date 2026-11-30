@@ -46,3 +46,26 @@ def test_sentry_transport_failure_preserves_event_id(monkeypatch, caplog):
     assert event_id == event["event_id"]
     assert "private DSN" not in caplog.text
     assert "secret" not in caplog.text
+
+
+def test_real_sdk_envelope_contains_only_allowlisted_data(monkeypatch):
+    import sentry_sdk
+    from sentry_sdk.transport import Transport
+
+    envelopes = []
+
+    class LocalTransport(Transport):
+        def capture_envelope(self, envelope):
+            envelopes.append(envelope)
+
+    build_client = sentry_sdk.Client
+    monkeypatch.setattr(sentry_sdk, "Client", lambda **kw: build_client(transport=LocalTransport, **kw))
+    monkeypatch.setenv("SENTRY_DSN", "https://test@example.invalid/1")
+    capture = register_tracking(app)
+    with app.test_request_context(BASE_ROUTE + "?password=private-secret",
+                                  headers={"Authorization": "Bearer private-secret"}):
+        event_id = capture(RuntimeError("private-secret"))
+    event = envelopes[0].get_event()
+    assert event["event_id"] == event_id
+    assert "private-secret" not in json.dumps(event)
+    assert set(event) == {"event_id", "timestamp", "platform", "level", "environment", "tags", "exception"}

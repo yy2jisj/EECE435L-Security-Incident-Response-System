@@ -35,8 +35,8 @@ def register_tracking(app):
         from sentry_sdk import Client
 
         client = Client(dsn=os.environ["SENTRY_DSN"], default_integrations=False,
-                        auto_enabling_integrations=False, send_default_pii=False,
-                        include_local_variables=False,
+                        auto_enabling_integrations=False, auto_session_tracking=False,
+                        send_client_reports=False,
                         before_send=lambda event, hint: {
                             key: event[key] for key in
                             ("event_id", "timestamp", "platform", "level", "environment", "tags", "exception")
