@@ -9,6 +9,8 @@ from common.errors import ApiError, register_error_handlers, success_response
 from common.validators import (
     check_fields, choice, clean_text, get_json_body, read_filters,
 )
+from common.db import fetch_one
+from threat_service.cache import CatalogueCache
 from threat_service import repository
 from threat_service.models import SEVERITY_LEVELS, THREAT_TYPES, Threat
 from threat_service.models import threat_id as threat_id_from_url
@@ -17,6 +19,7 @@ SERVICE = "threats"
 BASE_ROUTE = "/leen-abdallah/threats"
 SEARCH_PARAMETERS = ("threat_type", "threat_value", "severity_level", "source")
 
+catalogue_cache = CatalogueCache()
 app = Flask(__name__)
 register_error_handlers(app, classify_database=True)
 
@@ -91,7 +94,28 @@ def get_all_threats():
 
     Implemented by: Leen Abdallah
     """
-    return success_response("Threats retrieved successfully", repository.get_all())
+    def serialize():
+        response, _ = success_response("Threats retrieved successfully", repository.get_all())
+        return response.get_data()
+
+    if app.config.get("THREAT_CACHE_ENABLED", True):
+        try:
+            revision = fetch_one("SELECT revision FROM threat_catalogue_revision WHERE singleton = 1")
+        except sqlite3.OperationalError as error:
+            # Pre-Sprint II databases can serve reads until the next schema bootstrap.
+            if str(error) != "no such table: threat_catalogue_revision":
+                raise
+            revision = None
+        if revision:
+            body, status = catalogue_cache.read((config.DB_PATH, revision["revision"]), serialize)
+        else:
+            body, status = serialize(), "BYPASS"
+    else:
+        body, status = serialize(), "BYPASS"
+    response = app.response_class(body, mimetype="application/json")
+    response.headers["X-Cache"] = status
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.get(BASE_ROUTE + "/<threat_id>")
