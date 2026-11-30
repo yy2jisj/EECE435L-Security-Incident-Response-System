@@ -1,0 +1,5 @@
+python -m deploy.verify_integration
+S3 readiness and S6 summary recovered after S1 restarted.
+S9 recommendation and S6 incident report recovered after S3 restarted.
+Seven saved HTTP results, S5 audit history, S6 totals and SQLite integrity survived down/up.
+PASS: all nine real services, integrated enhancements, dependency recovery and persistence.

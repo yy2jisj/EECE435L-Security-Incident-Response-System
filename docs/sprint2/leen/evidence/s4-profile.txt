@@ -31,13 +31,13 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     91                                                           service=SERVICE)
     92                                           def get_all_threats():
     93                                               """Return every threat indicator (Administrator, Analyst and Auditor).
-    94                                           
+    94
     95                                               Implemented by: Leen Abdallah
     96                                               """
     97         1          0.0      0.0      0.0      def serialize():
     98                                                   response, _ = success_response("Threats retrieved successfully", repository.get_all())
     99                                                   return response.get_data()
-   100                                           
+   100
    101         1          0.0      0.0      0.0      if app.config.get("THREAT_CACHE_ENABLED", True):
    102                                                   try:
    103                                                       revision = fetch_one("SELECT database_id, revision FROM threat_catalogue_revision "
@@ -92,13 +92,13 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     91                                                           service=SERVICE)
     92                                           def get_all_threats():
     93                                               """Return every threat indicator (Administrator, Analyst and Auditor).
-    94                                           
+    94
     95                                               Implemented by: Leen Abdallah
     96                                               """
     97         1          0.0      0.0      0.0      def serialize():
     98                                                   response, _ = success_response("Threats retrieved successfully", repository.get_all())
     99                                                   return response.get_data()
-   100                                           
+   100
    101         1       1000.0   1000.0      0.1      if app.config.get("THREAT_CACHE_ENABLED", True):
    102         1          0.0      0.0      0.0          try:
    103         1     958000.0 958000.0     92.4              revision = fetch_one("SELECT database_id, revision FROM threat_catalogue_revision "

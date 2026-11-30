@@ -1,0 +1,466 @@
+[
+  {
+    "operation": "Reject invalid input",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats/0",
+    "status": 400,
+    "headers": {},
+    "body": {
+      "message": "threat id must be a positive whole number",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Require a bearer token",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats",
+    "status": 401,
+    "headers": {},
+    "body": {
+      "message": "Authentication required: send 'Authorization: Bearer <token>'",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Deny the regular user",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats",
+    "status": 403,
+    "headers": {},
+    "body": {
+      "message": "User does not have permission to perform this operation",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Missing resource",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats/9223372036854775807",
+    "status": 404,
+    "headers": {},
+    "body": {
+      "message": "Threat not found",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Internal database schema failure",
+    "request": "GET http://127.0.0.1:24720/leen-abdallah/threats",
+    "status": 500,
+    "headers": {},
+    "body": {
+      "message": "Internal server error",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Temporary database outage",
+    "request": "GET http://127.0.0.1:24721/leen-abdallah/threats",
+    "status": 503,
+    "headers": {},
+    "body": {
+      "message": "Database temporarily unavailable",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Create demo indicator",
+    "request": "POST http://127.0.0.1:24604/leen-abdallah/threats",
+    "status": 201,
+    "headers": {},
+    "body": {
+      "data": {
+        "date_added": "2026-11-30",
+        "description": "Fixture for cache tests",
+        "severity_level": "Low",
+        "source": "Sprint II",
+        "threat_id": 2,
+        "threat_type": "Other",
+        "threat_value": "Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c"
+      },
+      "message": "Threat added successfully",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Read new catalogue",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats",
+    "status": 200,
+    "headers": {
+      "X-Cache": "MISS"
+    },
+    "body": {
+      "data": [
+        {
+          "date_added": "2026-11-30",
+          "description": "Fixture for cache tests",
+          "severity_level": "Low",
+          "source": "Sprint II",
+          "threat_id": 2,
+          "threat_type": "Other",
+          "threat_value": "Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c"
+        }
+      ],
+      "message": "Threats retrieved successfully",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Repeat catalogue read",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats",
+    "status": 200,
+    "headers": {
+      "X-Cache": "HIT"
+    },
+    "body": {
+      "data": [
+        {
+          "date_added": "2026-11-30",
+          "description": "Fixture for cache tests",
+          "severity_level": "Low",
+          "source": "Sprint II",
+          "threat_id": 2,
+          "threat_type": "Other",
+          "threat_value": "Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c"
+        }
+      ],
+      "message": "Threats retrieved successfully",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Update the demo indicator",
+    "request": "PUT http://127.0.0.1:24604/leen-abdallah/threats/2",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "data": {
+        "date_added": "2026-11-30",
+        "description": "Fixture for cache tests",
+        "severity_level": "High",
+        "source": "Sprint II",
+        "threat_id": 2,
+        "threat_type": "Other",
+        "threat_value": "Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c"
+      },
+      "message": "Threat updated successfully",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Read after update",
+    "request": "GET http://127.0.0.1:24604/leen-abdallah/threats",
+    "status": 200,
+    "headers": {
+      "X-Cache": "MISS"
+    },
+    "body": {
+      "data": [
+        {
+          "date_added": "2026-11-30",
+          "description": "Fixture for cache tests",
+          "severity_level": "High",
+          "source": "Sprint II",
+          "threat_id": 2,
+          "threat_type": "Other",
+          "threat_value": "Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c"
+        }
+      ],
+      "message": "Threats retrieved successfully",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Delete demo indicator",
+    "request": "DELETE http://127.0.0.1:24604/leen-abdallah/threats/2",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "data": null,
+      "message": "Threat deleted successfully",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Reject invalid input",
+    "request": "GET http://127.0.0.1:24605/leen-abdallah/logs/0",
+    "status": 400,
+    "headers": {},
+    "body": {
+      "message": "log id must be a positive whole number",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Require a bearer token",
+    "request": "GET http://127.0.0.1:24605/leen-abdallah/logs",
+    "status": 401,
+    "headers": {},
+    "body": {
+      "message": "Authentication required: send 'Authorization: Bearer <token>'",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Deny the regular user",
+    "request": "GET http://127.0.0.1:24605/leen-abdallah/logs",
+    "status": 403,
+    "headers": {},
+    "body": {
+      "message": "User does not have permission to perform this operation",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Missing resource",
+    "request": "GET http://127.0.0.1:24605/leen-abdallah/logs/9223372036854775807",
+    "status": 404,
+    "headers": {},
+    "body": {
+      "message": "Log not found",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Internal database schema failure",
+    "request": "GET http://127.0.0.1:24720/leen-abdallah/logs",
+    "status": 500,
+    "headers": {
+      "X-Event-ID": "545af8f2333b4a578c7b24095f2975d3"
+    },
+    "body": {
+      "message": "Internal server error",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Temporary database outage",
+    "request": "GET http://127.0.0.1:24721/leen-abdallah/logs",
+    "status": 503,
+    "headers": {},
+    "body": {
+      "message": "Database temporarily unavailable",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Search audit records",
+    "request": "GET http://127.0.0.1:24605/leen-abdallah/logs/search?related_service=threats",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "data": [
+        {
+          "action": "Unauthorized access attempt",
+          "description": "GET /leen-abdallah/threats: Authentication required: send 'Authorization: Bearer <token>'",
+          "log_id": 8,
+          "related_service": "threats",
+          "severity_level": "Warning",
+          "timestamp": "2026-11-30 19:49:56",
+          "user_id": null
+        },
+        {
+          "action": "Unauthorized access attempt",
+          "description": "GET /leen-abdallah/threats: User does not have permission to perform this operation",
+          "log_id": 9,
+          "related_service": "threats",
+          "severity_level": "Warning",
+          "timestamp": "2026-11-30 19:49:56",
+          "user_id": 2
+        },
+        {
+          "action": "Threat added",
+          "description": "Threat Other 'Sprint demo 34dadb4d-da1d-4de0-80c4-1cd566298272' (id 1) added with severity Low",
+          "log_id": 10,
+          "related_service": "threats",
+          "severity_level": "Information",
+          "timestamp": "2026-11-30 19:49:56",
+          "user_id": 1
+        },
+        {
+          "action": "Threat updated",
+          "description": "Threat 1 updated fields: severity_level",
+          "log_id": 11,
+          "related_service": "threats",
+          "severity_level": "Information",
+          "timestamp": "2026-11-30 19:49:56",
+          "user_id": 1
+        },
+        {
+          "action": "Threat deleted",
+          "description": "Threat Other 'Sprint demo 34dadb4d-da1d-4de0-80c4-1cd566298272' (id 1) deleted",
+          "log_id": 12,
+          "related_service": "threats",
+          "severity_level": "Warning",
+          "timestamp": "2026-11-30 19:49:56",
+          "user_id": 1
+        },
+        {
+          "action": "Unauthorized access attempt",
+          "description": "GET /leen-abdallah/threats: Authentication required: send 'Authorization: Bearer <token>'",
+          "log_id": 24,
+          "related_service": "threats",
+          "severity_level": "Warning",
+          "timestamp": "2026-11-30 19:52:50",
+          "user_id": null
+        },
+        {
+          "action": "Unauthorized access attempt",
+          "description": "GET /leen-abdallah/threats: User does not have permission to perform this operation",
+          "log_id": 25,
+          "related_service": "threats",
+          "severity_level": "Warning",
+          "timestamp": "2026-11-30 19:52:50",
+          "user_id": 5
+        },
+        {
+          "action": "Threat added",
+          "description": "Threat Other 'Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c' (id 2) added with severity Low",
+          "log_id": 26,
+          "related_service": "threats",
+          "severity_level": "Information",
+          "timestamp": "2026-11-30 19:52:50",
+          "user_id": 1
+        },
+        {
+          "action": "Threat updated",
+          "description": "Threat 2 updated fields: severity_level",
+          "log_id": 27,
+          "related_service": "threats",
+          "severity_level": "Information",
+          "timestamp": "2026-11-30 19:52:50",
+          "user_id": 1
+        },
+        {
+          "action": "Threat deleted",
+          "description": "Threat Other 'Sprint demo 7b67cf65-913e-4cac-a8a1-7b4370dc6a6c' (id 2) deleted",
+          "log_id": 28,
+          "related_service": "threats",
+          "severity_level": "Warning",
+          "timestamp": "2026-11-30 19:52:50",
+          "user_id": 1
+        }
+      ],
+      "message": "10 log(s) found",
+      "status": "success"
+    }
+  },
+  {
+    "operation": "Reject invalid input",
+    "request": "GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents?days=0",
+    "status": 400,
+    "headers": {},
+    "body": {
+      "message": "days must be a whole number from 1 to 90",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Require a bearer token",
+    "request": "GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents",
+    "status": 401,
+    "headers": {},
+    "body": {
+      "message": "Authentication required: send 'Authorization: Bearer <token>'",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Deny the regular user",
+    "request": "GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents",
+    "status": 403,
+    "headers": {},
+    "body": {
+      "message": "User does not have permission to perform this operation",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Missing resource",
+    "request": "GET http://127.0.0.1:24606/leen-abdallah/reports/absent/report",
+    "status": 404,
+    "headers": {},
+    "body": {
+      "message": "Resource not found",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Internal database schema failure",
+    "request": "GET http://127.0.0.1:24720/leen-abdallah/reports/analytics/incidents",
+    "status": 500,
+    "headers": {},
+    "body": {
+      "message": "Internal server error",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Temporary database outage",
+    "request": "GET http://127.0.0.1:24721/leen-abdallah/reports/analytics/incidents",
+    "status": 503,
+    "headers": {},
+    "body": {
+      "message": "Database temporarily unavailable",
+      "status": "error"
+    }
+  },
+  {
+    "operation": "Seven days of incident openings",
+    "request": "GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents?days=7",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "data": {
+        "affected_asset_count": 2,
+        "by_severity": {
+          "Critical": 0,
+          "High": 4,
+          "Low": 2,
+          "Medium": 0
+        },
+        "daily": [
+          {
+            "date": "2026-11-24",
+            "incidents": 0
+          },
+          {
+            "date": "2026-11-25",
+            "incidents": 0
+          },
+          {
+            "date": "2026-11-26",
+            "incidents": 0
+          },
+          {
+            "date": "2026-11-27",
+            "incidents": 0
+          },
+          {
+            "date": "2026-11-28",
+            "incidents": 0
+          },
+          {
+            "date": "2026-11-29",
+            "incidents": 0
+          },
+          {
+            "date": "2026-11-30",
+            "incidents": 6
+          }
+        ],
+        "end": "2026-11-30",
+        "start": "2026-11-24",
+        "top_assets": [
+          {
+            "asset_id": 1,
+            "incidents": 3
+          },
+          {
+            "asset_id": 2,
+            "incidents": 3
+          }
+        ],
+        "total_incidents": 6
+      },
+      "message": "Incident trends generated successfully",
+      "status": "success"
+    }
+  }
+]

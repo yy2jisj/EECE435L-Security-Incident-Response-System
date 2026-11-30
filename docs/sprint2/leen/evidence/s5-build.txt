@@ -24,7 +24,7 @@ Build Summary
              Project: eece435l-log-service
              Version: 2.0.0
       Base directory: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/log_service
-        Environments: 
+        Environments:
                Tasks: prepare [3 ms] test_service [47400 ms] package_service [6 ms] build_service [0 ms]
 Build finished at 2026-11-30 21:53:13
 Build took 47 seconds (47943 ms)

@@ -29,13 +29,13 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
     41                                           def search(filters):
     42                                               """Find logs matching every filter that was given.
-    43                                           
+    43
     44                                               User, date and severity must match exactly (the date is compared with the
     45                                               day part of the timestamp). Action and related service match part of the text.
     46                                               """
     47         1       1000.0   1000.0      0.0      query = SELECT_LOG + " WHERE 1 = 1"
     48         1          0.0      0.0      0.0      params = []
-    49                                           
+    49
     50         1       1000.0   1000.0      0.0      if "user_id" in filters:
     51                                                   query += " AND user_id = ?"
     52                                                   params.append(filters["user_id"])
@@ -51,7 +51,7 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     62         1          0.0      0.0      0.0      if "related_service" in filters:
     63                                                   query += " AND related_service LIKE ? ESCAPE '\\'"
     64                                                   params.append(_like(filters["related_service"]))
-    65                                           
+    65
     66         1          0.0      0.0      0.0      query += " ORDER BY log_id"
     67         1    4557000.0 4.56e+06     99.9      return fetch_all(query, tuple(params))
 
@@ -86,13 +86,13 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
     41                                           def search(filters):
     42                                               """Find logs matching every filter that was given.
-    43                                           
+    43
     44                                               User, date and severity must match exactly (the date is compared with the
     45                                               day part of the timestamp). Action and related service match part of the text.
     46                                               """
     47         1       1000.0   1000.0      0.1      query = SELECT_LOG + " WHERE 1 = 1"
     48         1          0.0      0.0      0.0      params = []
-    49                                           
+    49
     50         1          0.0      0.0      0.0      if "user_id" in filters:
     51                                                   query += " AND user_id = ?"
     52                                                   params.append(filters["user_id"])
@@ -108,7 +108,7 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     62         1          0.0      0.0      0.0      if "related_service" in filters:
     63                                                   query += " AND related_service LIKE ? ESCAPE '\\'"
     64                                                   params.append(_like(filters["related_service"]))
-    65                                           
+    65
     66         1       1000.0   1000.0      0.1      query += " ORDER BY log_id"
     67         1    1027000.0 1.03e+06     99.7      return fetch_all(query, tuple(params))
 
