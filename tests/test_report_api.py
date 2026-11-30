@@ -268,7 +268,8 @@ class ReportApiTests(ApiTestCase):
 
     def test_routes_live_under_the_student_name(self):
         rules = [rule.rule for rule in app.url_map.iter_rules() if rule.endpoint != "static"]
-        self.assertEqual(len(rules), 6)
+        self.assertIn(ROOT + "/analytics/incidents", rules)
+        self.assertEqual(len(rules), 7)
         self.assertTrue(all(rule.startswith(ROOT) for rule in rules))
         self.assertEqual(self.client.get("/reports/summary", headers=self.admin).status_code, 404)
 

@@ -1,17 +1,17 @@
 from datetime import datetime, timezone
 
-from flask import Flask
+from flask import Flask, request
 
 from common import config
 from common.auth import roles_required
 from common.errors import register_error_handlers, success_response
-from report_service import sources, statistics
+from report_service import analytics, sources, statistics
 
 SERVICE = "reports"
 BASE_ROUTE = "/leen-abdallah/reports"
 
 app = Flask(__name__)
-register_error_handlers(app)
+register_error_handlers(app, classify_database=True)
 
 
 def report_access(view):
@@ -61,6 +61,15 @@ def incident_report():
         "incidents_by_status": statistics.incidents_by_status(incidents),
     }
     return success_response("Incident report generated successfully", data)
+
+
+@app.get(BASE_ROUTE + "/analytics/incidents")
+@report_access
+def incident_analytics():
+    """Aggregate incident creation dates within an inclusive UTC window."""
+    start, end = analytics.window(request.args, datetime.now(timezone.utc).date())
+    return success_response("Incident trends generated successfully",
+                            analytics.incident_trends(sources.get_incidents(), start, end))
 
 
 @app.get(BASE_ROUTE + "/assets")
