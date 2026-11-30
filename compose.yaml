@@ -19,10 +19,8 @@ x-app: &app
 
 x-compat-image: &compat-image "${COMPOSE_PROJECT_NAME:-eece435l}-compat:local"
 
-x-compat-app: &compat-app
+x-http-app: &http-app
   <<: *app
-  image: *compat-image
-  pull_policy: never
   healthcheck:
     test:
       - CMD
@@ -33,6 +31,11 @@ x-compat-app: &compat-app
     timeout: 3s
     retries: 3
     start_period: 5s
+
+x-compat-app: &compat-app
+  <<: *http-app
+  image: *compat-image
+  pull_policy: never
 
 services:
   db-init:
@@ -79,29 +82,37 @@ services:
     ports: ["127.0.0.1:${EECE_INCIDENTS_HOST_PORT:-5003}:5003"]
 
   threats:
-    <<: *compat-app
+    <<: *http-app
+    build:
+      context: .
+      dockerfile: threat_service/Dockerfile
     environment:
       <<: *database-env
       HTTP_PORT: "5004"
-      APP_MODULE: threat_service.app:app
       HEALTH_PATH: /leen-abdallah/threats
     ports: ["127.0.0.1:${EECE_THREATS_HOST_PORT:-5004}:5004"]
 
   logs:
-    <<: *compat-app
+    <<: *http-app
+    build:
+      context: .
+      dockerfile: log_service/Dockerfile
     environment:
       <<: *database-env
+      APP_ENV: "${APP_ENV:-development}"
+      SENTRY_DSN: "${SENTRY_DSN:-}"
       HTTP_PORT: "5005"
-      APP_MODULE: log_service.app:app
       HEALTH_PATH: /leen-abdallah/logs
     ports: ["127.0.0.1:${EECE_LOGS_HOST_PORT:-5005}:5005"]
 
   reports:
-    <<: *compat-app
+    <<: *http-app
+    build:
+      context: .
+      dockerfile: report_service/Dockerfile
     environment:
       <<: *database-env
       HTTP_PORT: "5006"
-      APP_MODULE: report_service.app:app
       HEALTH_PATH: /leen-abdallah/reports/summary
       USERS_SERVICE_URL: "${USERS_SERVICE_URL:-http://users:5001}"
       ASSETS_SERVICE_URL: "${ASSETS_SERVICE_URL:-http://assets:5002}"
