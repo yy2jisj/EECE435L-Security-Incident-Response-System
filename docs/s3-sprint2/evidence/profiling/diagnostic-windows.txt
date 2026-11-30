@@ -1,5 +1,0 @@
-detail       32.235 ms/request (29.379–44.845) | peak median 53.39 MiB
-list         43.864 ms/request (40.222–44.659) | peak median 56.40 MiB
-directory    37.149 ms/request (25.935–50.890) | peak median 62.82 MiB
-assignment  107.462 ms/request (52.534–179.292) | peak median 65.27 MiB
-Wrote cProfile, line_profiler and memory_profiler reports

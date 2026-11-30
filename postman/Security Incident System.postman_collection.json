@@ -10591,7 +10591,7 @@
     },
     {
       "name": "Service 3 - Sprint II Verification",
-      "description": "Run each folder against an isolated deployment. Seed the local environment as described in docs/s3-sprint2/README.md. The fault demonstration must use the disposable fault-injection server.",
+      "description": "Run each folder against an isolated deployment. See docs/s3-sprint2/verify_deployment.py for the local setup. The fault demonstration must use the disposable fault-injection server.",
       "item": [
         {
           "name": "01 Normal and HTTP Responses",
@@ -11227,7 +11227,7 @@
     },
     {
       "name": "Service 8 - Sprint II Verification",
-      "description": "Use docs/s8-sprint2/README.md to run the S8 demonstration against isolated data.",
+      "description": "Use docs/s8-sprint2/verify_deployment.py to run the S8 demonstration against isolated data.",
       "item": [
         {
           "name": "01 S8 Operations and HTTP Errors",
