@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sqlite3
 
+from common.db import get_connection
 from common.validators import validate_password
 from database import init_db
 
@@ -32,7 +33,7 @@ def main():
     with (volume / ".bootstrap.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         init_db.main()
-        with init_db.get_connection() as connection:
+        with get_connection() as connection:
             journal_mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
         if journal_mode.lower() != "wal":
             raise SystemExit("The database did not enter SQLite WAL mode.")

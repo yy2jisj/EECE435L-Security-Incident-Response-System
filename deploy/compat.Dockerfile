@@ -16,6 +16,8 @@ COPY user_service/ ./user_service/
 COPY asset_service/ ./asset_service/
 COPY threat_service/ ./threat_service/
 COPY log_service/ ./log_service/
+# S6 uses the existing S3 status and severity definitions.
+COPY incident_service/__init__.py incident_service/models.py ./incident_service/
 COPY report_service/ ./report_service/
 COPY vulnerability_service/ ./vulnerability_service/
 

@@ -3,6 +3,8 @@
 !incident_service/
 incident_service/**
 !incident_service/requirements-container.txt
+!incident_service/__init__.py
+!incident_service/models.py
 !common/
 common/**
 !common/*.py
