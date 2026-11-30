@@ -1,0 +1,67 @@
+cd .. && python -m tools.profile_services report
+report before | Python 3.13.12 | Darwin arm64 | SQLite 3.51.3
+latest five activities, 60000 shuffled unique IDs
+Median request or function time (15 trials): 9.488 ms
+         60004 function calls in 0.016 seconds
+
+   Ordered by: cumulative time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.016    0.016 profile_services.py:74(<lambda>)
+        1    0.000    0.000    0.016    0.016 profile_services.py:61(previous_recent)
+        1    0.013    0.013    0.016    0.016 {built-in method builtins.sorted}
+    60000    0.003    0.000    0.003    0.000 profile_services.py:62(<lambda>)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+
+
+Timer unit: 1e-09 s
+
+Total time: 0.019518 s
+File: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/tools/profile_services.py
+Function: previous_recent at line 61
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    61                                           def previous_recent(logs, limit=5):
+    62         1   19504000.0 1.95e+07     99.9      newest = sorted(logs, key=lambda log: log["log_id"], reverse=True)
+    63         7       9000.0   1285.7      0.0      return [{key: log[key] for key in ("log_id", "user_id", "action", "severity_level",
+    64         7       5000.0    714.3      0.0                                         "related_service", "timestamp")} for log in newest[:limit]]
+
+Sampled process RSS: peak 64.95 MiB; range 2.25 MiB
+report after | Python 3.13.12 | Darwin arm64 | SQLite 3.51.3
+latest five activities, 60000 shuffled unique IDs
+Median request or function time (15 trials): 3.006 ms
+         60052 function calls in 0.009 seconds
+
+   Ordered by: cumulative time
+   List reduced from 10 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.009    0.009 profile_services.py:74(<lambda>)
+        1    0.000    0.000    0.009    0.009 statistics.py:146(recent_activities)
+        1    0.007    0.007    0.009    0.009 heapq.py:523(nlargest)
+    60000    0.003    0.000    0.003    0.000 statistics.py:148(<lambda>)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+       44    0.000    0.000    0.000    0.000 {built-in method _heapq.heapreplace}
+        1    0.000    0.000    0.000    0.000 {method 'sort' of 'list' objects}
+        1    0.000    0.000    0.000    0.000 {built-in method _heapq.heapify}
+
+
+Timer unit: 1e-09 s
+
+Total time: 0.043519 s
+File: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/report_service/statistics.py
+Function: recent_activities at line 146
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   146                                           def recent_activities(logs, limit=RECENT_ACTIVITY_LIMIT):
+   147                                               """Return the latest audit log records, newest first."""
+   148         1   43512000.0 4.35e+07    100.0      newest = nlargest(limit, logs, key=lambda log: log["log_id"])
+   149         2          0.0      0.0      0.0      return [
+   150         5       5000.0   1000.0      0.0          {key: log[key] for key in ("log_id", "user_id", "action", "severity_level",
+   151                                                                              "related_service", "timestamp")}
+   152         7       2000.0    285.7      0.0          for log in newest
+   153                                               ]
+
+Sampled process RSS: peak 63.36 MiB; range 4.91 MiB
