@@ -10588,9 +10588,653 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Service 3 - Sprint II Verification",
+      "description": "Run each folder against an isolated deployment. Seed the local environment as described in docs/s3-sprint2/README.md. The fault demonstration must use the disposable fault-injection server.",
+      "item": [
+        {
+          "name": "01 Normal and HTTP Responses",
+          "item": [
+            {
+              "name": "Liveness",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/health/live",
+                "description": "The process responds without authentication or dependency checks.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "pm.expect(payload.data.live).to.eql(true);",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Readiness",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/health/ready",
+                "description": "Both SQLite and the real S1 dependency are available.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "pm.expect(payload.data.dependencies).to.eql({sqlite: \"ready\", s1: \"ready\"});",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create incident",
+              "request": {
+                "method": "POST",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "description": "Create a sample incident using the authenticated reporter and seeded asset.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{reporter_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Sprint II Postman incident\",\n  \"description\": \"Investigate sample alerts.\",\n  \"category\": \"Access review\",\n  \"severity_level\": \"High\",\n  \"reporter_id\": {{reporter_id}},\n  \"asset_id\": {{asset_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "pm.variables.set(\"s3_created_incident_id\", payload.data.incident_id);",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Retrieve created incident",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{s3_created_incident_id}}",
+                "description": "Read the incident created by the previous request.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "pm.expect(payload.data.title).to.eql(\"Sprint II Postman incident\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assign seeded incident",
+              "request": {
+                "method": "PUT",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{incident_id}}/assign",
+                "description": "Use the real S1 user directory and write the assignment.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"analyst_id\": {{analyst_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Missing fields",
+              "request": {
+                "method": "POST",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "description": "Submit an incident body missing required fields.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Incomplete incident\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Missing token",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "description": "Request protected incident data without a token.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Wrong role",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "description": "A valid reporter token cannot list every incident.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{reporter_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Missing incident",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/9223372036854775807",
+                "description": "An administrator requests a valid but absent identifier.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Invalid lifecycle transition",
+              "request": {
+                "method": "PUT",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{incident_id}}/status",
+                "description": "An open incident cannot move directly to closed.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"Closed\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "02 S1 Outage",
+          "item": [
+            {
+              "name": "Live during outage",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/health/live",
+                "description": "Liveness succeeds while the S1 container is stopped.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "pm.expect(payload.data.live).to.eql(true);",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Unready during outage",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/health/ready",
+                "description": "Readiness identifies S1 as unavailable while SQLite stays ready.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "pm.expect(payload.data.dependencies).to.eql({sqlite: \"ready\", s1: \"unavailable\"});",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assignment unavailable",
+              "request": {
+                "method": "PUT",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{incident_id}}/assign",
+                "description": "The protected assignment returns a meaningful dependency error.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"analyst_id\": {{analyst_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "03 S1 Recovery",
+          "item": [
+            {
+              "name": "Readiness recovered",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/health/ready",
+                "description": "The unchanged S3 container becomes ready after S1 restarts.",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "pm.expect(payload.data.dependencies).to.eql({sqlite: \"ready\", s1: \"ready\"});",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assignment recovered",
+              "request": {
+                "method": "PUT",
+                "url": "{{s3_sprint_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{incident_id}}/assign",
+                "description": "The same assignment request succeeds with the dependency restored.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"analyst_id\": {{analyst_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"success\"));",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "04 Controlled Error",
+          "item": [
+            {
+              "name": "Unexpected error is redacted",
+              "request": {
+                "method": "GET",
+                "url": "{{s3_sprint_fault_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "description": "Use only the disposable test server with an injected repository failure.",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                      "const payload = pm.response.json();",
+                      "pm.test(\"JSON response contract\", () => pm.expect(payload.status).to.eql(\"error\"));",
+                      "pm.expect(payload.message).to.eql(\"Internal server error\");",
+                      "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                      "const input = pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : \"(none)\";",
+                      "console.log(JSON.stringify({request: pm.request.method + \" \" + url, input, status: pm.response.code, response: payload}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
+    {
+      "key": "s3_sprint_base_url",
+      "value": "http://127.0.0.1:5003"
+    },
+    {
+      "key": "s3_sprint_fault_base_url",
+      "value": "http://127.0.0.1:15013"
+    },
     {
       "key": "json_web_token_1103",
       "secret": true
