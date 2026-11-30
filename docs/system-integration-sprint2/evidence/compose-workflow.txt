@@ -1,0 +1,1147 @@
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env config --quiet
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env config --services
+db-init
+vulnerabilities
+assets
+users
+incidents
+logs
+threats
+reports
+notifications
+playbooks
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env config --images
+eeceint-verify-60b8002277c3-compat:local
+eeceint-verify-60b8002277c3-compat:local
+eeceint-verify-60b8002277c3-compat:local
+eeceint-verify-60b8002277c3-playbooks
+eeceint-verify-60b8002277c3-incidents
+eeceint-verify-60b8002277c3-compat:local
+eeceint-verify-60b8002277c3-compat:local
+eeceint-verify-60b8002277c3-notifications
+eeceint-verify-60b8002277c3-compat:local
+eeceint-verify-60b8002277c3-compat:local
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env build
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.13kB done
+#1 DONE 0.0s
+
+#2 [notifications internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.43kB 0.0s done
+#2 DONE 0.0s
+
+#3 [incidents internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.59kB 0.0s done
+#3 DONE 0.1s
+
+#4 [incidents internal] load metadata for docker.io/library/python:3.11-slim
+#4 ...
+
+#5 [db-init internal] load build definition from compat.Dockerfile
+#5 transferring dockerfile: 1.69kB 0.0s done
+#5 DONE 0.1s
+
+#6 [playbooks internal] load build definition from Dockerfile
+#6 transferring dockerfile: 1.39kB done
+#6 DONE 0.1s
+
+#7 [notifications internal] load build context
+#7 transferring context: 1.16kB 0.0s done
+#7 DONE 0.0s
+
+#4 [playbooks internal] load metadata for docker.io/library/python:3.11-slim
+#4 DONE 0.1s
+
+#8 [db-init 1/8] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#8 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.1s done
+#8 DONE 0.1s
+
+#9 [notifications 7/8] COPY notification_service/ ./notification_service/
+#9 CACHED
+
+#10 [notifications 6/8] COPY database/ ./database/
+#10 CACHED
+
+#11 [notifications 4/8] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#11 CACHED
+
+#12 [notifications 3/8] COPY requirements.txt notification_service/requirements-container.txt /app/
+#12 CACHED
+
+#13 [notifications 5/8] COPY common/ ./common/
+#13 CACHED
+
+#14 [notifications 8/8] COPY user_service/ ./user_service/
+#14 CACHED
+
+#15 [incidents internal] load build context
+#15 transferring context: 42.97kB 0.1s done
+#15 DONE 0.1s
+
+#16 [playbooks internal] load build context
+#16 transferring context: 21.22kB 0.0s done
+#16 DONE 0.0s
+
+#17 [db-init internal] load build context
+#17 transferring context: 68.58kB 0.0s done
+#17 DONE 0.1s
+
+#18 [incidents  9/10] COPY notification_service/ ./notification_service/
+#18 CACHED
+
+#19 [incidents  5/10] COPY common/ ./common/
+#19 CACHED
+
+#20 [incidents  4/10] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#20 CACHED
+
+#21 [incidents  7/10] COPY incident_service/ ./incident_service/
+#21 CACHED
+
+#22 [incidents  8/10] COPY asset_service/ ./asset_service/
+#22 CACHED
+
+#23 [incidents  6/10] COPY database/ ./database/
+#23 CACHED
+
+#24 [incidents  3/10] COPY requirements.txt incident_service/requirements-container.txt /app/
+#24 CACHED
+
+#25 [incidents 2/8] WORKDIR /app
+#25 CACHED
+
+#26 [incidents 10/10] COPY user_service/ ./user_service/
+#26 CACHED
+
+#27 [playbooks 6/8] COPY database/ ./database/
+#27 CACHED
+
+#28 [playbooks 4/8] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#28 CACHED
+
+#29 [playbooks 3/8] COPY requirements.txt playbook_service/requirements-container.txt /app/
+#29 CACHED
+
+#30 [playbooks 5/8] COPY common/ ./common/
+#30 CACHED
+
+#31 [playbooks 7/8] COPY playbook_service/ ./playbook_service/
+#31 CACHED
+
+#32 [playbooks 8/8] COPY user_service/ ./user_service/
+#32 CACHED
+
+#33 [db-init 11/14] COPY log_service/ ./log_service/
+#33 CACHED
+
+#34 [db-init  3/14] COPY requirements.txt incident_service/requirements-container.txt ./
+#34 CACHED
+
+#35 [db-init  9/14] COPY asset_service/ ./asset_service/
+#35 CACHED
+
+#36 [db-init 12/14] COPY incident_service/__init__.py incident_service/models.py ./incident_service/
+#36 CACHED
+
+#37 [db-init  6/14] COPY database/ ./database/
+#37 CACHED
+
+#38 [db-init  5/14] COPY common/ ./common/
+#38 CACHED
+
+#39 [db-init 10/14] COPY threat_service/ ./threat_service/
+#39 CACHED
+
+#40 [db-init  7/14] COPY deploy/init_database.py ./deploy/
+#40 CACHED
+
+#25 [db-init 2/8] WORKDIR /app
+#25 CACHED
+
+#41 [db-init  8/14] COPY user_service/ ./user_service/
+#41 CACHED
+
+#42 [db-init  4/14] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && install -d -m 0750 -o 10001 -g 10001 /data
+#42 CACHED
+
+#43 [db-init 13/14] COPY report_service/ ./report_service/
+#43 CACHED
+
+#44 [db-init 14/14] COPY vulnerability_service/ ./vulnerability_service/
+#44 CACHED
+
+#45 [db-init] exporting to image
+#45 exporting layers 0.0s done
+#45 exporting manifest sha256:d330670d45ca5a93d9a87d253c1171f2b30ad57f1232423bbf9bff97ebc9caf0
+#45 exporting manifest sha256:d330670d45ca5a93d9a87d253c1171f2b30ad57f1232423bbf9bff97ebc9caf0 0.1s done
+#45 exporting config sha256:e7edecbb3cdf168d27cce29f2323de5e5026cfe7be3afc32d149bfd446443abe 0.1s done
+#45 exporting attestation manifest sha256:77f5ebe4b195633d7d116ae2a9f20afe932a6b428b97e3157bfa97beb4153d31
+#45 ...
+
+#46 [notifications] exporting to image
+#46 exporting layers 0.0s done
+#46 exporting manifest sha256:468dc7fd19e76189ff1098c7b2c013ea824a00ec2388e53003cf3988192ea943 0.0s done
+#46 exporting config sha256:695a57cfb9c6a43c16087db964737e431369ef1665427f762bf1c7951ba21225 0.0s done
+#46 exporting attestation manifest sha256:f5c50fdbd33d6202f26322dda1163be76f6b4c94beb26e1e54014b858accbb24 0.1s done
+#46 exporting manifest list sha256:4744202b18b86593659aed039b9861c7be792a5b312518732432a8b055f14705 0.1s done
+#46 naming to docker.io/library/eeceint-verify-60b8002277c3-notifications:latest 0.1s done
+#46 unpacking to docker.io/library/eeceint-verify-60b8002277c3-notifications:latest 0.1s done
+#46 DONE 0.7s
+
+#45 [db-init] exporting to image
+#45 exporting attestation manifest sha256:77f5ebe4b195633d7d116ae2a9f20afe932a6b428b97e3157bfa97beb4153d31 0.1s done
+#45 exporting manifest list sha256:73ea9cbcc28f8a405294586e566c238e14dcbbf8355a9a6dcc522b13f07d8e1e 0.1s done
+#45 naming to docker.io/library/eeceint-verify-60b8002277c3-compat:local 0.0s done
+#45 unpacking to docker.io/library/eeceint-verify-60b8002277c3-compat:local 0.0s done
+#45 DONE 0.7s
+
+#47 [incidents] exporting to image
+#47 exporting layers 0.0s done
+#47 exporting manifest sha256:5c27c1619ada14790f214f42bc6c63d32802099a18edf40058b3a2ff12cf4516 0.1s done
+#47 exporting config sha256:42be4ce4ec5d74bd738d09794128c4b4aa5977ed1024a6bf651782df37114342 0.1s done
+#47 exporting attestation manifest sha256:160c8227e426d4152deaf01f560e43aeb271983ca7e05034ac780741c569ab08 0.1s done
+#47 exporting manifest list sha256:e9d4f779faff0e338732af810ad5a4d628b66a7ee79e7f932d1e9a272f935c8c 0.1s done
+#47 naming to docker.io/library/eeceint-verify-60b8002277c3-incidents:latest 0.0s done
+#47 unpacking to docker.io/library/eeceint-verify-60b8002277c3-incidents:latest 0.0s done
+#47 DONE 0.7s
+
+#48 [playbooks] exporting to image
+#48 exporting layers done
+#48 exporting manifest sha256:ea108d1882e085ceaf87a8c32ed8727bfe4ee843c7b29d627ddebd946389c9f0 0.1s done
+#48 exporting config sha256:fb0ec9539b97d62f8be255c7c5a2370013adb4979646f3304c8446cc094b23e7 0.1s done
+#48 exporting attestation manifest sha256:a7b99937253fe5799c908c890db1a32f3a391a7019c94f20548c6bd6fd80c237 0.1s done
+#48 exporting manifest list sha256:e69ad9fadbd9baa3f53d392193045aa06c9e8237fdd4f8cafb09a2e182e1f4c0 0.1s done
+#48 naming to docker.io/library/eeceint-verify-60b8002277c3-playbooks:latest 0.0s done
+#48 unpacking to docker.io/library/eeceint-verify-60b8002277c3-playbooks:latest 0.0s done
+#48 DONE 0.7s
+
+#49 [notifications] resolving provenance for metadata file
+#49 DONE 0.2s
+
+#50 [db-init] resolving provenance for metadata file
+#50 DONE 0.0s
+
+#51 [playbooks] resolving provenance for metadata file
+#51 DONE 0.2s
+
+#52 [incidents] resolving provenance for metadata file
+#52 DONE 0.1s
+ Image eeceint-verify-60b8002277c3-compat:local Building
+ Image eeceint-verify-60b8002277c3-playbooks Building
+ Image eeceint-verify-60b8002277c3-notifications Building
+ Image eeceint-verify-60b8002277c3-incidents Building
+ Image eeceint-verify-60b8002277c3-playbooks Built
+ Image eeceint-verify-60b8002277c3-compat:local Built
+ Image eeceint-verify-60b8002277c3-notifications Built
+ Image eeceint-verify-60b8002277c3-incidents Built
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env up -d --wait --wait-timeout 100
+ Volume eeceint-verify-60b8002277c3_sqlite Creating
+ Volume eeceint-verify-60b8002277c3_sqlite Creating
+ Network eeceint-verify-60b8002277c3_backend Creating
+ Network eeceint-verify-60b8002277c3_backend Creating
+ Volume eeceint-verify-60b8002277c3_sqlite Created
+ Volume eeceint-verify-60b8002277c3_sqlite Created
+ Network eeceint-verify-60b8002277c3_backend Created
+ Network eeceint-verify-60b8002277c3_backend Created
+ Container eeceint-verify-60b8002277c3-db-init-1 Creating
+ Container eeceint-verify-60b8002277c3-db-init-1 Created
+ Container eeceint-verify-60b8002277c3-users-1 Creating
+ Container eeceint-verify-60b8002277c3-assets-1 Creating
+ Container eeceint-verify-60b8002277c3-logs-1 Creating
+ Container eeceint-verify-60b8002277c3-notifications-1 Creating
+ Container eeceint-verify-60b8002277c3-threats-1 Creating
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Creating
+ Container eeceint-verify-60b8002277c3-assets-1 Created
+ Container eeceint-verify-60b8002277c3-notifications-1 Created
+ Container eeceint-verify-60b8002277c3-threats-1 Created
+ Container eeceint-verify-60b8002277c3-logs-1 Created
+ Container eeceint-verify-60b8002277c3-users-1 Created
+ Container eeceint-verify-60b8002277c3-incidents-1 Creating
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Created
+ Container eeceint-verify-60b8002277c3-incidents-1 Created
+ Container eeceint-verify-60b8002277c3-playbooks-1 Creating
+ Container eeceint-verify-60b8002277c3-reports-1 Creating
+ Container eeceint-verify-60b8002277c3-playbooks-1 Created
+ Container eeceint-verify-60b8002277c3-reports-1 Created
+ Container eeceint-verify-60b8002277c3-db-init-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-assets-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-notifications-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-users-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-logs-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-threats-1 Starting
+ Container eeceint-verify-60b8002277c3-assets-1 Started
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Started
+ Container eeceint-verify-60b8002277c3-notifications-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-logs-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-threats-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-incidents-1 Starting
+ Container eeceint-verify-60b8002277c3-incidents-1 Started
+ Container eeceint-verify-60b8002277c3-incidents-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-assets-1 Waiting
+ Container eeceint-verify-60b8002277c3-incidents-1 Waiting
+ Container eeceint-verify-60b8002277c3-threats-1 Waiting
+ Container eeceint-verify-60b8002277c3-logs-1 Waiting
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-assets-1 Healthy
+ Container eeceint-verify-60b8002277c3-logs-1 Healthy
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Healthy
+ Container eeceint-verify-60b8002277c3-threats-1 Healthy
+ Container eeceint-verify-60b8002277c3-incidents-1 Healthy
+ Container eeceint-verify-60b8002277c3-playbooks-1 Starting
+ Container eeceint-verify-60b8002277c3-incidents-1 Healthy
+ Container eeceint-verify-60b8002277c3-reports-1 Starting
+ Container eeceint-verify-60b8002277c3-playbooks-1 Started
+ Container eeceint-verify-60b8002277c3-reports-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-assets-1 Waiting
+ Container eeceint-verify-60b8002277c3-logs-1 Waiting
+ Container eeceint-verify-60b8002277c3-incidents-1 Waiting
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-notifications-1 Waiting
+ Container eeceint-verify-60b8002277c3-reports-1 Waiting
+ Container eeceint-verify-60b8002277c3-playbooks-1 Waiting
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Waiting
+ Container eeceint-verify-60b8002277c3-threats-1 Waiting
+ Container eeceint-verify-60b8002277c3-incidents-1 Healthy
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-threats-1 Healthy
+ Container eeceint-verify-60b8002277c3-assets-1 Healthy
+ Container eeceint-verify-60b8002277c3-logs-1 Healthy
+ Container eeceint-verify-60b8002277c3-notifications-1 Healthy
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Healthy
+ Container eeceint-verify-60b8002277c3-playbooks-1 Healthy
+ Container eeceint-verify-60b8002277c3-reports-1 Healthy
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env ps --all
+NAME                                            IMAGE                                       COMMAND                   SERVICE           CREATED          STATUS                      PORTS
+eeceint-verify-60b8002277c3-assets-1            eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    assets            24 seconds ago   Up 20 seconds (healthy)     127.0.0.1:32819->5002/tcp
+eeceint-verify-60b8002277c3-db-init-1           eeceint-verify-60b8002277c3-compat:local    "python -m deploy.in�"    db-init           24 seconds ago   Exited (0) 20 seconds ago
+eeceint-verify-60b8002277c3-incidents-1         eeceint-verify-60b8002277c3-incidents       "sh -ec ': \"${SECRET�"   incidents         23 seconds ago   Up 12 seconds (healthy)     127.0.0.1:32825->5003/tcp
+eeceint-verify-60b8002277c3-logs-1              eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    logs              24 seconds ago   Up 18 seconds (healthy)     127.0.0.1:32823->5005/tcp
+eeceint-verify-60b8002277c3-notifications-1     eeceint-verify-60b8002277c3-notifications   "sh -ec ': \"${SECRET�"   notifications     24 seconds ago   Up 19 seconds (healthy)     127.0.0.1:32821->5008/tcp
+eeceint-verify-60b8002277c3-playbooks-1         eeceint-verify-60b8002277c3-playbooks       "sh -ec ': \"${SECRET�"   playbooks         23 seconds ago   Up 6 seconds (healthy)      127.0.0.1:32826->5009/tcp
+eeceint-verify-60b8002277c3-reports-1           eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    reports           23 seconds ago   Up 6 seconds (healthy)      127.0.0.1:32827->5006/tcp
+eeceint-verify-60b8002277c3-threats-1           eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    threats           24 seconds ago   Up 17 seconds (healthy)     127.0.0.1:32824->5004/tcp
+eeceint-verify-60b8002277c3-users-1             eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    users             24 seconds ago   Up 18 seconds (healthy)     127.0.0.1:32822->5001/tcp
+eeceint-verify-60b8002277c3-vulnerabilities-1   eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    vulnerabilities   24 seconds ago   Up 20 seconds (healthy)     127.0.0.1:32820->5007/tcp
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" c2e642344c50
+/eeceint-verify-60b8002277c3-users-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 3345b23ff6c8
+/eeceint-verify-60b8002277c3-assets-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 9b189af56aea
+/eeceint-verify-60b8002277c3-incidents-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 560e70ecdf29
+/eeceint-verify-60b8002277c3-threats-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" e567586bb090
+/eeceint-verify-60b8002277c3-logs-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 3fa9a9bab558
+/eeceint-verify-60b8002277c3-reports-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 1699c7fa0cf6
+/eeceint-verify-60b8002277c3-vulnerabilities-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 67f685495fe0
+/eeceint-verify-60b8002277c3-notifications-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 6c2b96da4e25
+/eeceint-verify-60b8002277c3-playbooks-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port users 5001
+127.0.0.1:32822
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port assets 5002
+127.0.0.1:32819
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port incidents 5003
+127.0.0.1:32825
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port threats 5004
+127.0.0.1:32824
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port logs 5005
+127.0.0.1:32823
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port reports 5006
+127.0.0.1:32827
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port vulnerabilities 5007
+127.0.0.1:32820
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port notifications 5008
+127.0.0.1:32821
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port playbooks 5009
+127.0.0.1:32826
+$ docker network inspect --format "{{range .Containers}}{{println .Name}}{{end}}" eeceint-verify-60b8002277c3_backend
+eeceint-verify-60b8002277c3-vulnerabilities-1
+eeceint-verify-60b8002277c3-assets-1
+eeceint-verify-60b8002277c3-reports-1
+eeceint-verify-60b8002277c3-threats-1
+eeceint-verify-60b8002277c3-notifications-1
+eeceint-verify-60b8002277c3-playbooks-1
+eeceint-verify-60b8002277c3-incidents-1
+eeceint-verify-60b8002277c3-users-1
+eeceint-verify-60b8002277c3-logs-1
+$ docker volume inspect --format "{{.Name}} {{.Driver}} {{.Scope}}" eeceint-verify-60b8002277c3_sqlite
+eeceint-verify-60b8002277c3_sqlite local local
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T reports python -c "import socket; print({host: socket.gethostbyname(host) for host in ('users', 'assets', 'incidents', 'threats', 'logs', 'vulnerabilities')})"
+{'users': '172.20.0.5', 'assets': '172.20.0.2', 'incidents': '172.20.0.8', 'threats': '172.20.0.7', 'logs': '172.20.0.6', 'vulnerabilities': '172.20.0.3'}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "import sqlite3, socket; print('incidents='+socket.gethostbyname('incidents'), 'SQLite', sqlite3.sqlite_version); assert sqlite3.sqlite_version_info >= (3, 35)"
+incidents=172.20.0.8 SQLite 3.46.1
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env logs --no-color db-init
+db-init-1  | Database ready at /data/security_incident.db
+db-init-1  | SQLite 3.46.1; journal_mode=wal; uid=10001
+
+=== End-to-end workflow and enhancements ===
+GET http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/health/live -> HTTP 200
+  Response {"data": {"live": true}, "message": "Incident service is live", "status": "success"}
+GET http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/health/ready -> HTTP 200
+  Response {"data": {"dependencies": {"s1": "ready", "sqlite": "ready"}, "ready": true}, "message": "Incident service is ready", "status": "success"}
+POST http://127.0.0.1:32822/users/login/AdamYahya -> HTTP 200
+  Input {"username": "admin", "password": "[redacted]"}
+  Response {"data": {"token": "[redacted]", "token_type": "Bearer", "user": {"account_status": "Active", "created_at": "2026-11-30 19:22:28", "department": "IT Security", "email": "admin@example.com", "full_name": "System Administrator", "last_login": "2026-11-30 19:22:58", "role": "Security Administrator", "user_id": 1, "username": "admin"}}, "message": "Login successful", "status": "success"}
+POST http://127.0.0.1:32822/users/register/AdamYahya -> HTTP 201
+  Input {"username": "analyst", "password": "[redacted]", "role": "Security Analyst", "full_name": "Fixture analyst", "email": "analyst@example.test", "department": "Security"}
+  Response {"data": {"account_status": "Active", "created_at": "2026-11-30 19:22:58", "department": "Security", "email": "analyst@example.test", "full_name": "Fixture analyst", "last_login": null, "role": "Security Analyst", "user_id": 2, "username": "analyst"}, "message": "User registered successfully", "status": "success"}
+POST http://127.0.0.1:32822/users/register/AdamYahya -> HTTP 201
+  Input {"username": "backupanalyst", "password": "[redacted]", "role": "Security Analyst", "full_name": "Fixture backupanalyst", "email": "backupanalyst@example.test", "department": "Security"}
+  Response {"data": {"account_status": "Active", "created_at": "2026-11-30 19:22:58", "department": "Security", "email": "backupanalyst@example.test", "full_name": "Fixture backupanalyst", "last_login": null, "role": "Security Analyst", "user_id": 3, "username": "backupanalyst"}, "message": "User registered successfully", "status": "success"}
+POST http://127.0.0.1:32822/users/register/AdamYahya -> HTTP 201
+  Input {"username": "otheradmin", "password": "[redacted]", "role": "Security Administrator", "full_name": "Fixture otheradmin", "email": "otheradmin@example.test", "department": "Security"}
+  Response {"data": {"account_status": "Active", "created_at": "2026-11-30 19:22:59", "department": "Security", "email": "otheradmin@example.test", "full_name": "Fixture otheradmin", "last_login": null, "role": "Security Administrator", "user_id": 4, "username": "otheradmin"}, "message": "User registered successfully", "status": "success"}
+POST http://127.0.0.1:32822/users/register/AdamYahya -> HTTP 201
+  Input {"username": "reporter", "password": "[redacted]", "role": "Regular User", "full_name": "Fixture reporter", "email": "reporter@example.test", "department": "Security"}
+  Response {"data": {"account_status": "Active", "created_at": "2026-11-30 19:22:59", "department": "Security", "email": "reporter@example.test", "full_name": "Fixture reporter", "last_login": null, "role": "Regular User", "user_id": 5, "username": "reporter"}, "message": "User registered successfully", "status": "success"}
+POST http://127.0.0.1:32822/users/login/AdamYahya -> HTTP 200
+  Input {"username": "analyst", "password": "[redacted]"}
+  Response {"data": {"token": "[redacted]", "token_type": "Bearer", "user": {"account_status": "Active", "created_at": "2026-11-30 19:22:58", "department": "Security", "email": "analyst@example.test", "full_name": "Fixture analyst", "last_login": "2026-11-30 19:22:59", "role": "Security Analyst", "user_id": 2, "username": "analyst"}}, "message": "Login successful", "status": "success"}
+POST http://127.0.0.1:32822/users/login/AdamYahya -> HTTP 200
+  Input {"username": "backupanalyst", "password": "[redacted]"}
+  Response {"data": {"token": "[redacted]", "token_type": "Bearer", "user": {"account_status": "Active", "created_at": "2026-11-30 19:22:58", "department": "Security", "email": "backupanalyst@example.test", "full_name": "Fixture backupanalyst", "last_login": "2026-11-30 19:22:59", "role": "Security Analyst", "user_id": 3, "username": "backupanalyst"}}, "message": "Login successful", "status": "success"}
+POST http://127.0.0.1:32822/users/login/AdamYahya -> HTTP 200
+  Input {"username": "otheradmin", "password": "[redacted]"}
+  Response {"data": {"token": "[redacted]", "token_type": "Bearer", "user": {"account_status": "Active", "created_at": "2026-11-30 19:22:59", "department": "Security", "email": "otheradmin@example.test", "full_name": "Fixture otheradmin", "last_login": "2026-11-30 19:23:00", "role": "Security Administrator", "user_id": 4, "username": "otheradmin"}}, "message": "Login successful", "status": "success"}
+POST http://127.0.0.1:32822/users/login/AdamYahya -> HTTP 200
+  Input {"username": "reporter", "password": "[redacted]"}
+  Response {"data": {"token": "[redacted]", "token_type": "Bearer", "user": {"account_status": "Active", "created_at": "2026-11-30 19:22:59", "department": "Security", "email": "reporter@example.test", "full_name": "Fixture reporter", "last_login": "2026-11-30 19:23:00", "role": "Regular User", "user_id": 5, "username": "reporter"}}, "message": "Login successful", "status": "success"}
+POST http://127.0.0.1:32819/assets/AdamYahya -> HTTP 201
+  Input {"asset_name": "Compose lab server", "asset_type": "Server", "ip_address": "192.0.2.35", "department": "Security", "owner_id": 5, "criticality_level": "High"}
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "asset_type": "Server", "created_at": "2026-11-30 19:23:00", "criticality_level": "High", "department": "Security", "ip_address": "192.0.2.35", "location": null, "operating_system": null, "owner_id": 5, "owner_name": "Fixture reporter", "status": "Active"}, "message": "Asset created successfully", "status": "success"}
+GET http://127.0.0.1:32819/assets/1/AdamYahya -> HTTP 200
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "asset_type": "Server", "created_at": "2026-11-30 19:23:00", "criticality_level": "High", "department": "Security", "ip_address": "192.0.2.35", "location": null, "operating_system": null, "owner_id": 5, "owner_name": "Fixture reporter", "related_incidents": [], "related_vulnerabilities": [], "status": "Active"}, "message": "Asset retrieved successfully", "status": "success"}
+POST http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents -> HTTP 201
+  Input {"title": "Compose lab malware review", "description": "Verify the defensive incident workflow.", "category": "Malware", "severity_level": "High", "reporter_id": 5, "asset_id": 1}
+  Response {"data": {"asset_id": 1, "assigned_analyst_id": null, "category": "Malware", "creation_date": "2026-11-30", "description": "Verify the defensive incident workflow.", "incident_id": 1, "investigation_notes": [], "reporter_id": 5, "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose lab malware review"}, "message": "Incident created successfully", "status": "success"}
+POST http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications -> HTTP 201
+  Input {"user_id": 2, "message": "Record the Compose integration run.", "notification_type": "System Notification", "severity_level": "High", "title": "First admitted notification"}
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "Record the Compose integration run.", "notification_id": 1, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "First admitted notification", "user_id": 2}, "message": "Notification created successfully", "status": "success"}
+POST http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications -> HTTP 201
+  Input {"user_id": 2, "message": "Record the Compose integration run.", "notification_type": "System Notification", "severity_level": "High", "title": "Second admitted notification"}
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "Record the Compose integration run.", "notification_id": 2, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Second admitted notification", "user_id": 2}, "message": "Notification created successfully", "status": "success"}
+POST http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications -> HTTP 429
+  Input {"user_id": 2, "message": "Record the Compose integration run.", "notification_type": "System Notification", "severity_level": "High", "title": "Rejected fixture notification"}
+  Retry-After 20
+  Response {"message": "Notification request limit exceeded", "status": "error"}
+POST http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications -> HTTP 201
+  Input {"user_id": 2, "message": "Record the Compose integration run.", "notification_type": "System Notification", "severity_level": "High", "title": "Other administrator notification"}
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "Record the Compose integration run.", "notification_id": 3, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Other administrator notification", "user_id": 2}, "message": "Notification created successfully", "status": "success"}
+PUT http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/1/assign -> HTTP 200
+  Input {"analyst_id": 2}
+  Response {"data": {"asset_id": 1, "assigned_analyst_id": 2, "category": "Malware", "creation_date": "2026-11-30", "description": "Verify the defensive incident workflow.", "incident_id": 1, "investigation_notes": [], "reporter_id": 5, "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose lab malware review"}, "message": "Incident assigned successfully", "status": "success"}
+POST http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications -> HTTP 429
+  Input {"user_id": 2, "message": "Record the Compose integration run.", "notification_type": "System Notification", "severity_level": "High", "title": "Still throttled after assignment"}
+  Retry-After 20
+  Response {"message": "Notification request limit exceeded", "status": "error"}
+GET http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications/user/2 -> HTTP 200
+  Response {"data": [{"created_at": "2026-11-30 19:23:00", "message": "Record the Compose integration run.", "notification_id": 1, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "First admitted notification", "user_id": 2}, {"created_at": "2026-11-30 19:23:00", "message": "Record the Compose integration run.", "notification_id": 2, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Second admitted notification", "user_id": 2}, {"created_at": "2026-11-30 19:23:00", "message": "Record the Compose integration run.", "notification_id": 3, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Other administrator notification", "user_id": 2}, {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Incident #1 assigned", "user_id": 2}], "message": "Notifications retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications/4 -> HTTP 200
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Incident #1 assigned", "user_id": 2}, "message": "Notification retrieved successfully", "status": "success"}
+PUT http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications/4/read -> HTTP 200
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": "2026-11-30 19:23:00", "severity_level": "High", "status": "Read", "title": "Incident #1 assigned", "user_id": 2}, "message": "Notification marked as read", "status": "success"}
+S3 created the assignment notification while the same administrator's S8 HTTP quota was full.
+POST http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks -> HTTP 201
+  Input {"playbook_name": "Critical malware", "description": "Confirm impact and document the response.", "incident_category": "Malware", "severity_level": "Critical"}
+  Response {"data": {"action_history": [], "created_at": "2026-11-30 19:23:00", "created_by": 1, "description": "Confirm impact and document the response.", "incident_category": "Malware", "playbook_id": 1, "playbook_name": "Critical malware", "response_actions": [], "severity_level": "Critical"}, "message": "Playbook created successfully", "status": "success"}
+POST http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks -> HTTP 201
+  Input {"playbook_name": "High malware", "description": "Confirm impact and document the response.", "incident_category": "malware", "severity_level": "High"}
+  Response {"data": {"action_history": [], "created_at": "2026-11-30 19:23:00", "created_by": 1, "description": "Confirm impact and document the response.", "incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "response_actions": [], "severity_level": "High"}, "message": "Playbook created successfully", "status": "success"}
+POST http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks -> HTTP 201
+  Input {"playbook_name": "Other high malware", "description": "Confirm impact and document the response.", "incident_category": "MALWARE", "severity_level": "High"}
+  Response {"data": {"action_history": [], "created_at": "2026-11-30 19:23:00", "created_by": 1, "description": "Confirm impact and document the response.", "incident_category": "MALWARE", "playbook_id": 3, "playbook_name": "Other high malware", "response_actions": [], "severity_level": "High"}, "message": "Playbook created successfully", "status": "success"}
+POST http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks -> HTTP 201
+  Input {"playbook_name": "High phishing", "description": "Confirm impact and document the response.", "incident_category": "Phishing", "severity_level": "High"}
+  Response {"data": {"action_history": [], "created_at": "2026-11-30 19:23:00", "created_by": 1, "description": "Confirm impact and document the response.", "incident_category": "Phishing", "playbook_id": 4, "playbook_name": "High phishing", "response_actions": [], "severity_level": "High"}, "message": "Playbook created successfully", "status": "success"}
+POST http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/2/actions -> HTTP 201
+  Input {"step_number": 1, "action_description": "Record affected systems."}
+  Response {"data": {"action_description": "Record affected systems.", "action_id": 1, "assigned_user_id": null, "completion_date": null, "playbook_id": 2, "status": "Pending", "step_number": 1}, "message": "Response action added successfully", "status": "success"}
+GET http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/2 -> HTTP 200
+  Response {"data": {"action_history": [{"action_description": "Record affected systems.", "action_id": 1, "assigned_user_id": null, "changed_at": "2026-11-30 19:23:00", "changed_by": 2, "completion_date": null, "history_id": 1, "playbook_id": 2, "status": "Pending", "step_number": 1}], "created_at": "2026-11-30 19:23:00", "created_by": 1, "description": "Confirm impact and document the response.", "incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "response_actions": [{"action_description": "Record affected systems.", "action_id": 1, "assigned_user_id": null, "completion_date": null, "playbook_id": 2, "status": "Pending", "step_number": 1}], "severity_level": "High"}, "message": "Playbook retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> HTTP 403
+  Response {"message": "Incident is not accessible", "status": "error"}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "import hashlib, json; from common.db import get_connection; get = get_connection(); db = get.__enter__(); db.execute('BEGIN'); tables = ('users','assets','incidents','threats','logs','vulnerabilities','notifications','playbooks','response_actions','response_action_history'); rows = [[dict(row) for row in db.execute(f'SELECT * FROM {name} ORDER BY 1')] for name in tables]; print(hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()); get.__exit__(None, None, None)"
+889d97317da75ce292c6b08ff74794fe5a0cc4d82041b8c849154b2ce02c2fcd
+GET http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> HTTP 200
+  Response {"data": {"incident": {"category": "Malware", "incident_id": 1, "severity_level": "High"}, "recommendations": [{"incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "rank": 1, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "MALWARE", "playbook_id": 3, "playbook_name": "Other high malware", "rank": 2, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "Malware", "playbook_id": 1, "playbook_name": "Critical malware", "rank": 3, "reasons": ["Category matches the incident", "Severity is one level from the incident"], "severity_distance": 1, "severity_level": "Critical"}]}, "message": "Playbook recommendations retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> HTTP 200
+  Response {"data": {"incident": {"category": "Malware", "incident_id": 1, "severity_level": "High"}, "recommendations": [{"incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "rank": 1, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "MALWARE", "playbook_id": 3, "playbook_name": "Other high malware", "rank": 2, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "Malware", "playbook_id": 1, "playbook_name": "Critical malware", "rank": 3, "reasons": ["Category matches the incident", "Severity is one level from the incident"], "severity_distance": 1, "severity_level": "Critical"}]}, "message": "Playbook recommendations retrieved successfully", "status": "success"}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "import hashlib, json; from common.db import get_connection; get = get_connection(); db = get.__enter__(); db.execute('BEGIN'); tables = ('users','assets','incidents','threats','logs','vulnerabilities','notifications','playbooks','response_actions','response_action_history'); rows = [[dict(row) for row in db.execute(f'SELECT * FROM {name} ORDER BY 1')] for name in tables]; print(hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()); get.__exit__(None, None, None)"
+889d97317da75ce292c6b08ff74794fe5a0cc4d82041b8c849154b2ce02c2fcd
+Repeated recommendation bodies and SQLite state fingerprints match.
+POST http://127.0.0.1:32824/leen-abdallah/threats -> HTTP 201
+  Input {"threat_type": "Domain", "threat_value": "lab-malware.example.test", "description": "Reserved test-domain indicator for defensive triage.", "severity_level": "High", "source": "Compose fixture"}
+  Response {"data": {"date_added": "2026-11-30", "description": "Reserved test-domain indicator for defensive triage.", "severity_level": "High", "source": "Compose fixture", "threat_id": 1, "threat_type": "Domain", "threat_value": "lab-malware.example.test"}, "message": "Threat added successfully", "status": "success"}
+POST http://127.0.0.1:32820/vulnerabilities/AdamYahya -> HTTP 201
+  Input {"title": "Compose fixture finding", "description": "Synthetic finding for the lab report.", "cve_id": "CVE-2099-99999", "cvss_score": 8.1, "severity_level": "High", "asset_id": 1, "discovery_source": "Compose fixture"}
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "creation_date": "2026-11-30", "cve_id": "CVE-2099-99999", "cvss_score": 8.1, "description": "Synthetic finding for the lab report.", "discovery_source": "Compose fixture", "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose fixture finding", "vulnerability_id": 1}, "message": "Vulnerability created successfully", "status": "success"}
+GET http://127.0.0.1:32824/leen-abdallah/threats/1 -> HTTP 200
+  Response {"data": {"date_added": "2026-11-30", "description": "Reserved test-domain indicator for defensive triage.", "severity_level": "High", "source": "Compose fixture", "threat_id": 1, "threat_type": "Domain", "threat_value": "lab-malware.example.test"}, "message": "Threat retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32820/vulnerabilities/1/AdamYahya -> HTTP 200
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "creation_date": "2026-11-30", "cve_id": "CVE-2099-99999", "cvss_score": 8.1, "description": "Synthetic finding for the lab report.", "discovery_source": "Compose fixture", "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose fixture finding", "vulnerability_id": 1}, "message": "Vulnerability retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32823/leen-abdallah/logs/search?related_service=incidents&action=Incident+assigned -> HTTP 200
+  Response {"data": [{"action": "Incident assigned", "description": "Incident 1: analyst None -> 2", "log_id": 15, "related_service": "incidents", "severity_level": "Information", "timestamp": "2026-11-30 19:23:00", "user_id": 1}], "message": "1 log(s) found", "status": "success"}
+GET http://127.0.0.1:32823/leen-abdallah/logs/search?related_service=notifications&action=Notification+read -> HTTP 200
+  Response {"data": [{"action": "Notification read", "description": "Notification 4 marked read", "log_id": 17, "related_service": "notifications", "severity_level": "Information", "timestamp": "2026-11-30 19:23:00", "user_id": 2}], "message": "1 log(s) found", "status": "success"}
+GET http://127.0.0.1:32823/leen-abdallah/logs/search?related_service=playbooks&action=Response+action+added -> HTTP 200
+  Response {"data": [{"action": "Response action added", "description": "Action 1 added to playbook 2 at step 1", "log_id": 22, "related_service": "playbooks", "severity_level": "Information", "timestamp": "2026-11-30 19:23:00", "user_id": 2}], "message": "1 log(s) found", "status": "success"}
+GET http://127.0.0.1:32823/leen-abdallah/logs/search?related_service=threats&action=Threat+added -> HTTP 200
+  Response {"data": [{"action": "Threat added", "description": "Threat Domain 'lab-malware.example.test' (id 1) added with severity High", "log_id": 24, "related_service": "threats", "severity_level": "Information", "timestamp": "2026-11-30 19:23:02", "user_id": 1}], "message": "1 log(s) found", "status": "success"}
+GET http://127.0.0.1:32823/leen-abdallah/logs/search?related_service=vulnerabilities&action=Vulnerability+created -> HTTP 200
+  Response {"data": [{"action": "Vulnerability created", "description": "CVE-2099-99999 (High) recorded for asset 1", "log_id": 25, "related_service": "vulnerabilities", "severity_level": "Information", "timestamp": "2026-11-30 19:23:02", "user_id": 1}], "message": "1 log(s) found", "status": "success"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/summary -> HTTP 200
+  Response {"data": {"assets": 1, "critical_threats": 0, "generated_at": "2026-11-30 19:23:02", "open_incidents": 1, "total_incidents": 1, "total_threats": 1, "users": 5}, "message": "Security summary report generated successfully", "status": "success"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/vulnerabilities -> HTTP 200
+  Response {"data": {"critical_vulnerabilities": 0, "generated_at": "2026-11-30 19:23:02", "top_critical_vulnerabilities": [], "total_vulnerabilities": 1, "vulnerabilities_by_severity": {"Critical": 0, "High": 1, "Low": 0, "Medium": 0}, "vulnerabilities_by_status": {"Closed": 0, "In Progress": 0, "Open": 1, "Resolved": 0, "Under Investigation": 0}}, "message": "Vulnerability report generated successfully", "status": "success"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/activity -> HTTP 200
+  Response {"data": {"failed_logins": 0, "generated_at": "2026-11-30 19:23:02", "login_attempts": 5, "most_performed_actions": [{"action": "Successful login", "total": 5}, {"action": "Notification created", "total": 4}, {"action": "Playbook created", "total": 4}, {"action": "User created", "total": 4}, {"action": "Asset created", "total": 1}], "recent_activities": [{"action": "Vulnerability created", "log_id": 25, "related_service": "vulnerabilities", "severity_level": "Information", "timestamp": "2026-11-30 19:23:02", "user_id": 1}, {"action": "Threat added", "log_id": 24, "related_service": "threats", "severity_level": "Information", "timestamp": "2026-11-30 19:23:02", "user_id": 1}, {"action": "Unauthorized access attempt", "log_id": 23, "related_service": "incidents", "severity_level": "Warning", "timestamp": "2026-11-30 19:23:00", "user_id": 3}, {"action": "Response action added", "log_id": 22, "related_service": "playbooks", "severity_level": "Information", "timestamp": "2026-11-30 19:23:00", "user_id": 2}, {"action": "Playbook created", "log_id": 21, "related_service": "playbooks", "severity_level": "Information", "timestamp": "2026-11-30 19:23:00", "user_id": 1}], "successful_logins": 5, "total_activities": 25}, "message": "Activity report generated successfully", "status": "success"}
+POST http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications -> HTTP 201
+  Input {"user_id": 2, "message": "Record the Compose integration run.", "notification_type": "System Notification", "severity_level": "High", "title": "Admitted after quota window"}
+  Response {"data": {"created_at": "2026-11-30 19:23:20", "message": "Record the Compose integration run.", "notification_id": 5, "notification_type": "System Notification", "read_date": null, "severity_level": "High", "status": "Unread", "title": "Admitted after quota window", "user_id": 2}, "message": "Notification created successfully", "status": "success"}
+S8 admitted the same administrator after the original window elapsed.
+GET http://127.0.0.1:32819/assets/1/AdamYahya -> HTTP 200
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "asset_type": "Server", "created_at": "2026-11-30 19:23:00", "criticality_level": "High", "department": "Security", "ip_address": "192.0.2.35", "location": null, "operating_system": null, "owner_id": 5, "owner_name": "Fixture reporter", "related_incidents": [{"creation_date": "2026-11-30", "incident_id": 1, "severity_level": "High", "status": "Open", "title": "Compose lab malware review"}], "related_vulnerabilities": [{"cve_id": "CVE-2099-99999", "severity_level": "High", "status": "Open", "title": "Compose fixture finding", "vulnerability_id": 1}], "status": "Active"}, "message": "Asset retrieved successfully", "status": "success"}
+
+=== Controlled dependency failures and recovery ===
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env stop users
+ Container eeceint-verify-60b8002277c3-users-1 Stopping
+ Container eeceint-verify-60b8002277c3-users-1 Stopped
+GET http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/health/ready -> HTTP 503
+  Response {"data": {"dependencies": {"s1": "unavailable", "sqlite": "ready"}, "ready": false}, "message": "Incident service is not ready", "status": "error"}
+GET http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/health/live -> HTTP 200
+  Response {"data": {"live": true}, "message": "Incident service is live", "status": "success"}
+PUT http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/1/assign -> HTTP 503
+  Input {"analyst_id": 3}
+  Response {"message": "The users service is unavailable", "status": "error"}
+GET http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/1 -> HTTP 200
+  Response {"data": {"asset_id": 1, "assigned_analyst_id": 2, "category": "Malware", "creation_date": "2026-11-30", "description": "Verify the defensive incident workflow.", "incident_id": 1, "investigation_notes": [], "reporter_id": 5, "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose lab malware review"}, "message": "Incident retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32821/Youssef-Al-Hajj-Youness/notifications/4 -> HTTP 200
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": "2026-11-30 19:23:00", "severity_level": "High", "status": "Read", "title": "Incident #1 assigned", "user_id": 2}, "message": "Notification retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/summary -> HTTP 503
+  Response {"message": "The users service is unavailable", "status": "error"}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env start users
+ Container eeceint-verify-60b8002277c3-db-init-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-users-1 Starting
+ Container eeceint-verify-60b8002277c3-users-1 Started
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port users 5001
+127.0.0.1:32828
+users is healthy again
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port incidents 5003
+127.0.0.1:32825
+incidents is healthy again
+GET http://127.0.0.1:32825/Youssef-Al-Hajj-Youness/incidents/health/ready -> HTTP 200
+  Response {"data": {"dependencies": {"s1": "ready", "sqlite": "ready"}, "ready": true}, "message": "Incident service is ready", "status": "success"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/summary -> HTTP 200
+  Response {"data": {"assets": 1, "critical_threats": 0, "generated_at": "2026-11-30 19:23:42", "open_incidents": 1, "total_incidents": 1, "total_threats": 1, "users": 5}, "message": "Security summary report generated successfully", "status": "success"}
+S3 readiness and S6 summary recovered after S1 restarted.
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env stop incidents
+ Container eeceint-verify-60b8002277c3-incidents-1 Stopping
+ Container eeceint-verify-60b8002277c3-incidents-1 Stopped
+GET http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> HTTP 503
+  Response {"message": "The incidents service is unavailable", "status": "error"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/incidents -> HTTP 503
+  Response {"message": "The incidents service is unavailable", "status": "error"}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env start incidents
+ Container eeceint-verify-60b8002277c3-db-init-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-incidents-1 Starting
+ Container eeceint-verify-60b8002277c3-incidents-1 Started
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port incidents 5003
+127.0.0.1:32829
+incidents is healthy again
+GET http://127.0.0.1:32826/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> HTTP 200
+  Response {"data": {"incident": {"category": "Malware", "incident_id": 1, "severity_level": "High"}, "recommendations": [{"incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "rank": 1, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "MALWARE", "playbook_id": 3, "playbook_name": "Other high malware", "rank": 2, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "Malware", "playbook_id": 1, "playbook_name": "Critical malware", "rank": 3, "reasons": ["Category matches the incident", "Severity is one level from the incident"], "severity_distance": 1, "severity_level": "Critical"}]}, "message": "Playbook recommendations retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32827/leen-abdallah/reports/incidents -> HTTP 200
+  Response {"data": {"generated_at": "2026-11-30 19:24:00", "incidents_by_severity": {"Critical": 0, "High": 1, "Low": 0, "Medium": 0}, "incidents_by_status": {"Closed": 0, "Mitigated": 0, "Open": 1, "Resolved": 0, "Under Investigation": 0}, "open_incidents": 1, "total_incidents": 1}, "message": "Incident report generated successfully", "status": "success"}
+S9 recommendation and S6 incident report recovered after S3 restarted.
+
+=== Idempotent initialization and persistence ===
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "import hashlib, json; from common.db import get_connection; get = get_connection(); db = get.__enter__(); db.execute('BEGIN'); tables = ('users','assets','incidents','threats','logs','vulnerabilities','notifications','playbooks','response_actions','response_action_history'); rows = [[dict(row) for row in db.execute(f'SELECT * FROM {name} ORDER BY 1')] for name in tables]; print(hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()); get.__exit__(None, None, None)"
+3bce6c089267a3eb072ffaf30005c86e81bcd0c3cdd38559fd33a68904a4d904
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env run --rm --no-deps db-init
+Database ready at /data/security_incident.db
+SQLite 3.46.1; journal_mode=wal; uid=10001
+ Container eeceint-verify-60b8002277c3-db-init-run-d861f1de771c Creating
+ Container eeceint-verify-60b8002277c3-db-init-run-d861f1de771c Created
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "import hashlib, json; from common.db import get_connection; get = get_connection(); db = get.__enter__(); db.execute('BEGIN'); tables = ('users','assets','incidents','threats','logs','vulnerabilities','notifications','playbooks','response_actions','response_action_history'); rows = [[dict(row) for row in db.execute(f'SELECT * FROM {name} ORDER BY 1')] for name in tables]; print(hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()); get.__exit__(None, None, None)"
+3bce6c089267a3eb072ffaf30005c86e81bcd0c3cdd38559fd33a68904a4d904
+Repeating SQLite schema and migration initialization preserved the complete row fingerprint.
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env restart notifications
+ Container eeceint-verify-60b8002277c3-notifications-1 Restarting
+ Container eeceint-verify-60b8002277c3-notifications-1 Started
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port notifications 5008
+127.0.0.1:32830
+notifications is healthy again
+GET http://127.0.0.1:32830/Youssef-Al-Hajj-Youness/notifications/4 -> HTTP 200
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": "2026-11-30 19:23:00", "severity_level": "High", "status": "Read", "title": "Incident #1 assigned", "user_id": 2}, "message": "Notification retrieved successfully", "status": "success"}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env up -d --no-deps --force-recreate --wait --wait-timeout 80 notifications
+ Container eeceint-verify-60b8002277c3-notifications-1 Recreate
+ Container eeceint-verify-60b8002277c3-notifications-1 Recreated
+ Container eeceint-verify-60b8002277c3-notifications-1 Starting
+ Container eeceint-verify-60b8002277c3-notifications-1 Started
+ Container eeceint-verify-60b8002277c3-notifications-1 Waiting
+ Container eeceint-verify-60b8002277c3-notifications-1 Healthy
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port notifications 5008
+127.0.0.1:32831
+GET http://127.0.0.1:32831/Youssef-Al-Hajj-Youness/notifications/4 -> HTTP 200
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": "2026-11-30 19:23:00", "severity_level": "High", "status": "Read", "title": "Incident #1 assigned", "user_id": 2}, "message": "Notification retrieved successfully", "status": "success"}
+The notification and original read timestamp survived restart and container recreation.
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env logs --no-color
+db-init-1  | Database ready at /data/security_incident.db
+db-init-1  | SQLite 3.46.1; journal_mode=wal; uid=10001
+db-init-1  | Database ready at /data/security_incident.db
+db-init-1  | SQLite 3.46.1; journal_mode=wal; uid=10001
+db-init-1  | Database ready at /data/security_incident.db
+db-init-1  | SQLite 3.46.1; journal_mode=wal; uid=10001
+assets-1   | INFO:waitress:Serving on http://0.0.0.0:5002
+reports-1  | INFO:waitress:Serving on http://0.0.0.0:5006
+threats-1  | INFO:waitress:Serving on http://0.0.0.0:5004
+logs-1     | INFO:waitress:Serving on http://0.0.0.0:5005
+incidents-1  | INFO:waitress:Serving on http://0.0.0.0:5003
+incidents-1  | INFO:waitress:Serving on http://0.0.0.0:5003
+playbooks-1  | INFO:waitress:Serving on http://0.0.0.0:5009
+vulnerabilities-1  | INFO:waitress:Serving on http://0.0.0.0:5007
+notifications-1    | INFO:waitress:Serving on http://0.0.0.0:5008
+users-1            | INFO:waitress:Serving on http://0.0.0.0:5001
+users-1            | INFO:waitress:Serving on http://0.0.0.0:5001
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env down
+ Container eeceint-verify-60b8002277c3-reports-1 Stopping
+ Container eeceint-verify-60b8002277c3-playbooks-1 Stopping
+ Container eeceint-verify-60b8002277c3-notifications-1 Stopping
+ Container eeceint-verify-60b8002277c3-notifications-1 Stopped
+ Container eeceint-verify-60b8002277c3-notifications-1 Removing
+ Container eeceint-verify-60b8002277c3-notifications-1 Removed
+ Container eeceint-verify-60b8002277c3-playbooks-1 Stopped
+ Container eeceint-verify-60b8002277c3-playbooks-1 Removing
+ Container eeceint-verify-60b8002277c3-playbooks-1 Removed
+ Container eeceint-verify-60b8002277c3-reports-1 Stopped
+ Container eeceint-verify-60b8002277c3-reports-1 Removing
+ Container eeceint-verify-60b8002277c3-reports-1 Removed
+ Container eeceint-verify-60b8002277c3-logs-1 Stopping
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Stopping
+ Container eeceint-verify-60b8002277c3-assets-1 Stopping
+ Container eeceint-verify-60b8002277c3-incidents-1 Stopping
+ Container eeceint-verify-60b8002277c3-threats-1 Stopping
+ Container eeceint-verify-60b8002277c3-logs-1 Stopped
+ Container eeceint-verify-60b8002277c3-logs-1 Removing
+ Container eeceint-verify-60b8002277c3-logs-1 Removed
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Stopped
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Removing
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Removed
+ Container eeceint-verify-60b8002277c3-threats-1 Stopped
+ Container eeceint-verify-60b8002277c3-threats-1 Removing
+ Container eeceint-verify-60b8002277c3-threats-1 Removed
+ Container eeceint-verify-60b8002277c3-incidents-1 Stopped
+ Container eeceint-verify-60b8002277c3-incidents-1 Removing
+ Container eeceint-verify-60b8002277c3-assets-1 Stopped
+ Container eeceint-verify-60b8002277c3-assets-1 Removing
+ Container eeceint-verify-60b8002277c3-incidents-1 Removed
+ Container eeceint-verify-60b8002277c3-users-1 Stopping
+ Container eeceint-verify-60b8002277c3-assets-1 Removed
+ Container eeceint-verify-60b8002277c3-users-1 Stopped
+ Container eeceint-verify-60b8002277c3-users-1 Removing
+ Container eeceint-verify-60b8002277c3-users-1 Removed
+ Container eeceint-verify-60b8002277c3-db-init-1 Stopping
+ Container eeceint-verify-60b8002277c3-db-init-1 Stopped
+ Container eeceint-verify-60b8002277c3-db-init-1 Removing
+ Container eeceint-verify-60b8002277c3-db-init-1 Removed
+ Network eeceint-verify-60b8002277c3_backend Removing
+ Network eeceint-verify-60b8002277c3_backend Removed
+$ docker volume inspect --format "{{index .Labels \"com.docker.compose.project\"}}" eeceint-verify-60b8002277c3_sqlite
+eeceint-verify-60b8002277c3
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env up --build -d --wait --wait-timeout 100
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.13kB done
+#1 DONE 0.0s
+
+#2 [incidents internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.59kB 0.0s done
+#2 DONE 0.2s
+
+#3 [notifications internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.43kB 0.0s done
+#3 DONE 0.1s
+
+#4 [db-init internal] load build definition from compat.Dockerfile
+#4 transferring dockerfile: 1.69kB 0.0s done
+#4 DONE 0.2s
+
+#5 [playbooks internal] load build definition from Dockerfile
+#5 transferring dockerfile: 1.39kB 0.1s done
+#5 DONE 0.2s
+
+#6 [incidents internal] load metadata for docker.io/library/python:3.11-slim
+#6 DONE 0.1s
+
+#7 [notifications  1/10] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#7 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#7 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.2s done
+#7 DONE 0.2s
+
+#8 [db-init internal] load build context
+#8 transferring context: 68.58kB 0.1s done
+#8 DONE 0.2s
+
+#9 [notifications internal] load build context
+#9 transferring context: 16.76kB 0.1s done
+#9 DONE 0.2s
+
+#10 [playbooks internal] load build context
+#10 transferring context: 21.22kB 0.1s done
+#10 DONE 0.2s
+
+#11 [incidents internal] load build context
+#11 transferring context: 1.73kB 0.1s done
+#11 DONE 0.2s
+
+#12 [incidents  2/10] WORKDIR /app
+#12 CACHED
+
+#13 [incidents  9/10] COPY notification_service/ ./notification_service/
+#13 CACHED
+
+#14 [incidents  6/10] COPY database/ ./database/
+#14 CACHED
+
+#15 [incidents  7/10] COPY incident_service/ ./incident_service/
+#15 CACHED
+
+#16 [incidents  5/10] COPY common/ ./common/
+#16 CACHED
+
+#17 [incidents  8/10] COPY asset_service/ ./asset_service/
+#17 CACHED
+
+#18 [incidents  3/10] COPY requirements.txt incident_service/requirements-container.txt /app/
+#18 CACHED
+
+#19 [incidents  4/10] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#19 CACHED
+
+#20 [incidents 10/10] COPY user_service/ ./user_service/
+#20 CACHED
+
+#21 [notifications 5/8] COPY common/ ./common/
+#21 CACHED
+
+#22 [notifications 3/8] COPY requirements.txt notification_service/requirements-container.txt /app/
+#22 CACHED
+
+#23 [notifications 7/8] COPY notification_service/ ./notification_service/
+#23 CACHED
+
+#24 [notifications 6/8] COPY database/ ./database/
+#24 CACHED
+
+#25 [notifications 4/8] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#25 CACHED
+
+#26 [notifications 8/8] COPY user_service/ ./user_service/
+#26 CACHED
+
+#27 [playbooks 4/8] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#27 CACHED
+
+#28 [playbooks 7/8] COPY playbook_service/ ./playbook_service/
+#28 CACHED
+
+#29 [playbooks 6/8] COPY database/ ./database/
+#29 CACHED
+
+#30 [playbooks 3/8] COPY requirements.txt playbook_service/requirements-container.txt /app/
+#30 CACHED
+
+#31 [playbooks 5/8] COPY common/ ./common/
+#31 CACHED
+
+#32 [playbooks 8/8] COPY user_service/ ./user_service/
+#32 CACHED
+
+#33 [db-init  7/14] COPY deploy/init_database.py ./deploy/
+#33 CACHED
+
+#34 [db-init 11/14] COPY log_service/ ./log_service/
+#34 CACHED
+
+#35 [db-init  4/14] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && install -d -m 0750 -o 10001 -g 10001 /data
+#35 CACHED
+
+#12 [db-init  2/10] WORKDIR /app
+#12 CACHED
+
+#36 [db-init 12/14] COPY incident_service/__init__.py incident_service/models.py ./incident_service/
+#36 CACHED
+
+#37 [db-init  5/14] COPY common/ ./common/
+#37 CACHED
+
+#38 [db-init 10/14] COPY threat_service/ ./threat_service/
+#38 CACHED
+
+#39 [db-init  3/14] COPY requirements.txt incident_service/requirements-container.txt ./
+#39 CACHED
+
+#40 [db-init 13/14] COPY report_service/ ./report_service/
+#40 CACHED
+
+#41 [db-init  6/14] COPY database/ ./database/
+#41 CACHED
+
+#42 [db-init  8/14] COPY user_service/ ./user_service/
+#42 CACHED
+
+#43 [db-init  9/14] COPY asset_service/ ./asset_service/
+#43 CACHED
+
+#44 [db-init 14/14] COPY vulnerability_service/ ./vulnerability_service/
+#44 CACHED
+
+#45 [db-init] exporting to image
+#45 exporting layers 0.0s done
+#45 exporting manifest sha256:d330670d45ca5a93d9a87d253c1171f2b30ad57f1232423bbf9bff97ebc9caf0 0.0s done
+#45 exporting config sha256:e7edecbb3cdf168d27cce29f2323de5e5026cfe7be3afc32d149bfd446443abe
+#45 exporting config sha256:e7edecbb3cdf168d27cce29f2323de5e5026cfe7be3afc32d149bfd446443abe 0.0s done
+#45 exporting attestation manifest sha256:d8579744226899c5b74a2f0a1910d183363ce4ae5eba63f5bff5d024e578ce67
+#45 exporting attestation manifest sha256:d8579744226899c5b74a2f0a1910d183363ce4ae5eba63f5bff5d024e578ce67 0.1s done
+#45 exporting manifest list sha256:cc3f80f8d91f1bc4716f3300f9634705ced4fd4945d6ab5545662c4783190c4e 0.1s done
+#45 naming to docker.io/library/eeceint-verify-60b8002277c3-compat:local
+#45 naming to docker.io/library/eeceint-verify-60b8002277c3-compat:local 0.0s done
+#45 unpacking to docker.io/library/eeceint-verify-60b8002277c3-compat:local 0.1s done
+#45 ...
+
+#46 [incidents] exporting to image
+#46 exporting layers 0.0s done
+#46 exporting manifest sha256:5c27c1619ada14790f214f42bc6c63d32802099a18edf40058b3a2ff12cf4516 0.0s done
+#46 exporting config sha256:42be4ce4ec5d74bd738d09794128c4b4aa5977ed1024a6bf651782df37114342 0.1s done
+#46 exporting attestation manifest sha256:b3c56ccbdf6b7b648869fb1d756d1a4aa55136aab2fe603ba62376661f9c34a2 0.1s done
+#46 exporting manifest list sha256:e71ca2ea01b84e658c01800b0eb286e8411af09105a898205d47896dd1343b3f 0.1s done
+#46 naming to docker.io/library/eeceint-verify-60b8002277c3-incidents:latest 0.1s done
+#46 unpacking to docker.io/library/eeceint-verify-60b8002277c3-incidents:latest 0.0s done
+#46 DONE 0.8s
+
+#47 [notifications] exporting to image
+#47 exporting layers 0.0s done
+#47 exporting manifest sha256:468dc7fd19e76189ff1098c7b2c013ea824a00ec2388e53003cf3988192ea943 0.0s done
+#47 exporting config sha256:695a57cfb9c6a43c16087db964737e431369ef1665427f762bf1c7951ba21225 0.0s done
+#47 exporting attestation manifest sha256:f932ed66dd8205a51085fdf1a00cb80cac19febb294208f5f9b48d863659effa 0.1s done
+#47 exporting manifest list sha256:5de519503dc9b5a23b0c3b4ef2f736eb11aafd7cbc7519b840d533c434871b55 0.1s done
+#47 naming to docker.io/library/eeceint-verify-60b8002277c3-notifications:latest 0.0s done
+#47 unpacking to docker.io/library/eeceint-verify-60b8002277c3-notifications:latest 0.1s done
+#47 DONE 0.8s
+
+#48 [playbooks] exporting to image
+#48 exporting layers 0.0s done
+#48 exporting manifest sha256:ea108d1882e085ceaf87a8c32ed8727bfe4ee843c7b29d627ddebd946389c9f0 0.1s done
+#48 exporting config sha256:fb0ec9539b97d62f8be255c7c5a2370013adb4979646f3304c8446cc094b23e7 0.0s done
+#48 exporting attestation manifest sha256:83a3944e35ad99456447d77dac7d7e3235e8d03455f4ae5bcfade79ebb79630a 0.1s done
+#48 exporting manifest list sha256:f21f6be9747076e318c59205ddbb6c5288d3ebf33f8c10828c7bd497499d65da 0.1s done
+#48 naming to docker.io/library/eeceint-verify-60b8002277c3-playbooks:latest 0.0s done
+#48 unpacking to docker.io/library/eeceint-verify-60b8002277c3-playbooks:latest 0.0s done
+#48 DONE 0.8s
+
+#45 [db-init] exporting to image
+#45 DONE 0.8s
+
+#49 [notifications] resolving provenance for metadata file
+#49 DONE 0.8s
+
+#50 [incidents] resolving provenance for metadata file
+#50 DONE 0.5s
+
+#51 [playbooks] resolving provenance for metadata file
+#51 DONE 0.8s
+
+#52 [db-init] resolving provenance for metadata file
+#52 DONE 0.1s
+ Image eeceint-verify-60b8002277c3-notifications Building
+ Image eeceint-verify-60b8002277c3-compat:local Building
+ Image eeceint-verify-60b8002277c3-playbooks Building
+ Image eeceint-verify-60b8002277c3-incidents Building
+ Image eeceint-verify-60b8002277c3-compat:local Built
+ Image eeceint-verify-60b8002277c3-notifications Built
+ Image eeceint-verify-60b8002277c3-incidents Built
+ Image eeceint-verify-60b8002277c3-playbooks Built
+ Network eeceint-verify-60b8002277c3_backend Creating
+ Network eeceint-verify-60b8002277c3_backend Creating
+ Network eeceint-verify-60b8002277c3_backend Created
+ Network eeceint-verify-60b8002277c3_backend Created
+ Container eeceint-verify-60b8002277c3-db-init-1 Creating
+ Container eeceint-verify-60b8002277c3-db-init-1 Created
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Creating
+ Container eeceint-verify-60b8002277c3-threats-1 Creating
+ Container eeceint-verify-60b8002277c3-notifications-1 Creating
+ Container eeceint-verify-60b8002277c3-assets-1 Creating
+ Container eeceint-verify-60b8002277c3-logs-1 Creating
+ Container eeceint-verify-60b8002277c3-users-1 Creating
+ Container eeceint-verify-60b8002277c3-notifications-1 Created
+ Container eeceint-verify-60b8002277c3-assets-1 Created
+ Container eeceint-verify-60b8002277c3-threats-1 Created
+ Container eeceint-verify-60b8002277c3-logs-1 Created
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Created
+ Container eeceint-verify-60b8002277c3-users-1 Created
+ Container eeceint-verify-60b8002277c3-incidents-1 Creating
+ Container eeceint-verify-60b8002277c3-incidents-1 Created
+ Container eeceint-verify-60b8002277c3-playbooks-1 Creating
+ Container eeceint-verify-60b8002277c3-reports-1 Creating
+ Container eeceint-verify-60b8002277c3-reports-1 Created
+ Container eeceint-verify-60b8002277c3-playbooks-1 Created
+ Container eeceint-verify-60b8002277c3-db-init-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-logs-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-users-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-assets-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-notifications-1 Starting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-threats-1 Starting
+ Container eeceint-verify-60b8002277c3-logs-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-assets-1 Started
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Started
+ Container eeceint-verify-60b8002277c3-notifications-1 Started
+ Container eeceint-verify-60b8002277c3-threats-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-incidents-1 Starting
+ Container eeceint-verify-60b8002277c3-incidents-1 Started
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-logs-1 Waiting
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-incidents-1 Waiting
+ Container eeceint-verify-60b8002277c3-assets-1 Waiting
+ Container eeceint-verify-60b8002277c3-incidents-1 Waiting
+ Container eeceint-verify-60b8002277c3-threats-1 Waiting
+ Container eeceint-verify-60b8002277c3-logs-1 Healthy
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-assets-1 Healthy
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Healthy
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-threats-1 Healthy
+ Container eeceint-verify-60b8002277c3-incidents-1 Healthy
+ Container eeceint-verify-60b8002277c3-playbooks-1 Starting
+ Container eeceint-verify-60b8002277c3-incidents-1 Healthy
+ Container eeceint-verify-60b8002277c3-reports-1 Starting
+ Container eeceint-verify-60b8002277c3-playbooks-1 Started
+ Container eeceint-verify-60b8002277c3-reports-1 Started
+ Container eeceint-verify-60b8002277c3-users-1 Waiting
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Waiting
+ Container eeceint-verify-60b8002277c3-playbooks-1 Waiting
+ Container eeceint-verify-60b8002277c3-notifications-1 Waiting
+ Container eeceint-verify-60b8002277c3-assets-1 Waiting
+ Container eeceint-verify-60b8002277c3-logs-1 Waiting
+ Container eeceint-verify-60b8002277c3-db-init-1 Waiting
+ Container eeceint-verify-60b8002277c3-threats-1 Waiting
+ Container eeceint-verify-60b8002277c3-reports-1 Waiting
+ Container eeceint-verify-60b8002277c3-incidents-1 Waiting
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Healthy
+ Container eeceint-verify-60b8002277c3-notifications-1 Healthy
+ Container eeceint-verify-60b8002277c3-threats-1 Healthy
+ Container eeceint-verify-60b8002277c3-assets-1 Healthy
+ Container eeceint-verify-60b8002277c3-incidents-1 Healthy
+ Container eeceint-verify-60b8002277c3-db-init-1 Exited
+ Container eeceint-verify-60b8002277c3-logs-1 Healthy
+ Container eeceint-verify-60b8002277c3-users-1 Healthy
+ Container eeceint-verify-60b8002277c3-playbooks-1 Healthy
+ Container eeceint-verify-60b8002277c3-reports-1 Healthy
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env ps --all
+NAME                                            IMAGE                                       COMMAND                   SERVICE           CREATED          STATUS                      PORTS
+eeceint-verify-60b8002277c3-assets-1            eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    assets            30 seconds ago   Up 19 seconds (healthy)     127.0.0.1:32834->5002/tcp
+eeceint-verify-60b8002277c3-db-init-1           eeceint-verify-60b8002277c3-compat:local    "python -m deploy.in�"    db-init           31 seconds ago   Exited (0) 21 seconds ago
+eeceint-verify-60b8002277c3-incidents-1         eeceint-verify-60b8002277c3-incidents       "sh -ec ': \"${SECRET�"   incidents         28 seconds ago   Up 12 seconds (healthy)     127.0.0.1:32838->5003/tcp
+eeceint-verify-60b8002277c3-logs-1              eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    logs              30 seconds ago   Up 21 seconds (healthy)     127.0.0.1:32832->5005/tcp
+eeceint-verify-60b8002277c3-notifications-1     eeceint-verify-60b8002277c3-notifications   "sh -ec ': \"${SECRET�"   notifications     30 seconds ago   Up 17 seconds (healthy)     127.0.0.1:32836->5008/tcp
+eeceint-verify-60b8002277c3-playbooks-1         eeceint-verify-60b8002277c3-playbooks       "sh -ec ': \"${SECRET�"   playbooks         28 seconds ago   Up 6 seconds (healthy)      127.0.0.1:32839->5009/tcp
+eeceint-verify-60b8002277c3-reports-1           eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    reports           28 seconds ago   Up 6 seconds (healthy)      127.0.0.1:32840->5006/tcp
+eeceint-verify-60b8002277c3-threats-1           eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    threats           30 seconds ago   Up 15 seconds (healthy)     127.0.0.1:32837->5004/tcp
+eeceint-verify-60b8002277c3-users-1             eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    users             30 seconds ago   Up 20 seconds (healthy)     127.0.0.1:32833->5001/tcp
+eeceint-verify-60b8002277c3-vulnerabilities-1   eeceint-verify-60b8002277c3-compat:local    "sh -ec 'exec waitre�"    vulnerabilities   30 seconds ago   Up 18 seconds (healthy)     127.0.0.1:32835->5007/tcp
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 745137d8173f
+/eeceint-verify-60b8002277c3-users-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 16d46e2ec6ff
+/eeceint-verify-60b8002277c3-assets-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 3a74af5d92fe
+/eeceint-verify-60b8002277c3-incidents-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 0c9aed73fd57
+/eeceint-verify-60b8002277c3-threats-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" d4fce87deafb
+/eeceint-verify-60b8002277c3-logs-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" cb4ef1cf5b72
+/eeceint-verify-60b8002277c3-reports-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" 37ee45a71c26
+/eeceint-verify-60b8002277c3-vulnerabilities-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" da6447123862
+/eeceint-verify-60b8002277c3-notifications-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker inspect --format "{{.Name}} uid={{.Config.User}} mounts={{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}" d203d5d75d8d
+/eeceint-verify-60b8002277c3-playbooks-1 uid=10001:10001 mounts=eeceint-verify-60b8002277c3_sqlite:/data
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port users 5001
+127.0.0.1:32833
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port assets 5002
+127.0.0.1:32834
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port incidents 5003
+127.0.0.1:32838
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port threats 5004
+127.0.0.1:32837
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port logs 5005
+127.0.0.1:32832
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port reports 5006
+127.0.0.1:32840
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port vulnerabilities 5007
+127.0.0.1:32835
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port notifications 5008
+127.0.0.1:32836
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env port playbooks 5009
+127.0.0.1:32839
+$ docker network inspect --format "{{range .Containers}}{{println .Name}}{{end}}" eeceint-verify-60b8002277c3_backend
+eeceint-verify-60b8002277c3-threats-1
+eeceint-verify-60b8002277c3-assets-1
+eeceint-verify-60b8002277c3-vulnerabilities-1
+eeceint-verify-60b8002277c3-incidents-1
+eeceint-verify-60b8002277c3-users-1
+eeceint-verify-60b8002277c3-reports-1
+eeceint-verify-60b8002277c3-playbooks-1
+eeceint-verify-60b8002277c3-logs-1
+eeceint-verify-60b8002277c3-notifications-1
+$ docker volume inspect --format "{{.Name}} {{.Driver}} {{.Scope}}" eeceint-verify-60b8002277c3_sqlite
+eeceint-verify-60b8002277c3_sqlite local local
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T reports python -c "import socket; print({host: socket.gethostbyname(host) for host in ('users', 'assets', 'incidents', 'threats', 'logs', 'vulnerabilities')})"
+{'users': '172.20.0.3', 'assets': '172.20.0.4', 'incidents': '172.20.0.8', 'threats': '172.20.0.7', 'logs': '172.20.0.2', 'vulnerabilities': '172.20.0.5'}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "import sqlite3, socket; print('incidents='+socket.gethostbyname('incidents'), 'SQLite', sqlite3.sqlite_version); assert sqlite3.sqlite_version_info >= (3, 35)"
+incidents=172.20.0.8 SQLite 3.46.1
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env logs --no-color db-init
+db-init-1  | Database ready at /data/security_incident.db
+db-init-1  | SQLite 3.46.1; journal_mode=wal; uid=10001
+GET http://127.0.0.1:32834/assets/1/AdamYahya -> HTTP 200
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "asset_type": "Server", "created_at": "2026-11-30 19:23:00", "criticality_level": "High", "department": "Security", "ip_address": "192.0.2.35", "location": null, "operating_system": null, "owner_id": 5, "owner_name": "Fixture reporter", "related_incidents": [{"creation_date": "2026-11-30", "incident_id": 1, "severity_level": "High", "status": "Open", "title": "Compose lab malware review"}], "related_vulnerabilities": [{"cve_id": "CVE-2099-99999", "severity_level": "High", "status": "Open", "title": "Compose fixture finding", "vulnerability_id": 1}], "status": "Active"}, "message": "Asset retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32838/Youssef-Al-Hajj-Youness/incidents/1 -> HTTP 200
+  Response {"data": {"asset_id": 1, "assigned_analyst_id": 2, "category": "Malware", "creation_date": "2026-11-30", "description": "Verify the defensive incident workflow.", "incident_id": 1, "investigation_notes": [], "reporter_id": 5, "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose lab malware review"}, "message": "Incident retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32836/Youssef-Al-Hajj-Youness/notifications/4 -> HTTP 200
+  Response {"data": {"created_at": "2026-11-30 19:23:00", "message": "You have been assigned incident #1: Compose lab malware review", "notification_id": 4, "notification_type": "Incident Assignment", "read_date": "2026-11-30 19:23:00", "severity_level": "High", "status": "Read", "title": "Incident #1 assigned", "user_id": 2}, "message": "Notification retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32839/Youssef-Al-Hajj-Youness/playbooks/2 -> HTTP 200
+  Response {"data": {"action_history": [{"action_description": "Record affected systems.", "action_id": 1, "assigned_user_id": null, "changed_at": "2026-11-30 19:23:00", "changed_by": 2, "completion_date": null, "history_id": 1, "playbook_id": 2, "status": "Pending", "step_number": 1}], "created_at": "2026-11-30 19:23:00", "created_by": 1, "description": "Confirm impact and document the response.", "incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "response_actions": [{"action_description": "Record affected systems.", "action_id": 1, "assigned_user_id": null, "completion_date": null, "playbook_id": 2, "status": "Pending", "step_number": 1}], "severity_level": "High"}, "message": "Playbook retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32839/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> HTTP 200
+  Response {"data": {"incident": {"category": "Malware", "incident_id": 1, "severity_level": "High"}, "recommendations": [{"incident_category": "malware", "playbook_id": 2, "playbook_name": "High malware", "rank": 1, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "MALWARE", "playbook_id": 3, "playbook_name": "Other high malware", "rank": 2, "reasons": ["Category matches the incident", "Severity matches the incident"], "severity_distance": 0, "severity_level": "High"}, {"incident_category": "Malware", "playbook_id": 1, "playbook_name": "Critical malware", "rank": 3, "reasons": ["Category matches the incident", "Severity is one level from the incident"], "severity_distance": 1, "severity_level": "Critical"}]}, "message": "Playbook recommendations retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32837/leen-abdallah/threats/1 -> HTTP 200
+  Response {"data": {"date_added": "2026-11-30", "description": "Reserved test-domain indicator for defensive triage.", "severity_level": "High", "source": "Compose fixture", "threat_id": 1, "threat_type": "Domain", "threat_value": "lab-malware.example.test"}, "message": "Threat retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32835/vulnerabilities/1/AdamYahya -> HTTP 200
+  Response {"data": {"asset_id": 1, "asset_name": "Compose lab server", "creation_date": "2026-11-30", "cve_id": "CVE-2099-99999", "cvss_score": 8.1, "description": "Synthetic finding for the lab report.", "discovery_source": "Compose fixture", "resolution_date": null, "severity_level": "High", "status": "Open", "title": "Compose fixture finding", "vulnerability_id": 1}, "message": "Vulnerability retrieved successfully", "status": "success"}
+GET http://127.0.0.1:32840/leen-abdallah/reports/summary -> HTTP 200
+  Response {"data": {"assets": 1, "critical_threats": 0, "generated_at": "2026-11-30 19:25:51", "open_incidents": 1, "total_incidents": 1, "total_threats": 1, "users": 5}, "message": "Security summary report generated successfully", "status": "success"}
+GET http://127.0.0.1:32832/leen-abdallah/logs/search?action=Incident+assigned&related_service=incidents -> HTTP 200
+  Response {"data": [{"action": "Incident assigned", "description": "Incident 1: analyst None -> 2", "log_id": 15, "related_service": "incidents", "severity_level": "Information", "timestamp": "2026-11-30 19:23:00", "user_id": 1}], "message": "1 log(s) found", "status": "success"}
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env exec -T playbooks python -c "from common.db import get_connection; get = get_connection(); db = get.__enter__(); wal = db.execute('PRAGMA journal_mode').fetchone()[0]; check = db.execute('PRAGMA quick_check').fetchone()[0]; violations = db.execute('PRAGMA foreign_key_check').fetchall(); print(f'journal_mode={wal}, quick_check={check}, foreign_key_violations={len(violations)}'); assert wal == 'wal' and check == 'ok' and not violations; get.__exit__(None, None, None)"
+journal_mode=wal, quick_check=ok, foreign_key_violations=0
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env logs --no-color
+db-init-1  | Database ready at /data/security_incident.db
+db-init-1  | SQLite 3.46.1; journal_mode=wal; uid=10001
+logs-1     | INFO:waitress:Serving on http://0.0.0.0:5005
+reports-1  | INFO:waitress:Serving on http://0.0.0.0:5006
+vulnerabilities-1  | INFO:waitress:Serving on http://0.0.0.0:5007
+users-1            | INFO:waitress:Serving on http://0.0.0.0:5001
+assets-1           | INFO:waitress:Serving on http://0.0.0.0:5002
+notifications-1    | INFO:waitress:Serving on http://0.0.0.0:5008
+playbooks-1        | INFO:waitress:Serving on http://0.0.0.0:5009
+threats-1          | INFO:waitress:Serving on http://0.0.0.0:5004
+incidents-1        | INFO:waitress:Serving on http://0.0.0.0:5003
+Seven saved HTTP results, S5 audit history, S6 totals and SQLite integrity survived down/up.
+$ docker compose -p eeceint-verify-60b8002277c3 -f compose.yaml --env-file C:\Users\LENOVO\AppData\Local\Temp\eeceint-env-r5ls33ph\compose.env down
+ Container eeceint-verify-60b8002277c3-notifications-1 Stopping
+ Container eeceint-verify-60b8002277c3-reports-1 Stopping
+ Container eeceint-verify-60b8002277c3-playbooks-1 Stopping
+ Container eeceint-verify-60b8002277c3-playbooks-1 Stopped
+ Container eeceint-verify-60b8002277c3-playbooks-1 Removing
+ Container eeceint-verify-60b8002277c3-playbooks-1 Removed
+ Container eeceint-verify-60b8002277c3-notifications-1 Stopped
+ Container eeceint-verify-60b8002277c3-notifications-1 Removing
+ Container eeceint-verify-60b8002277c3-notifications-1 Removed
+ Container eeceint-verify-60b8002277c3-reports-1 Stopped
+ Container eeceint-verify-60b8002277c3-reports-1 Removing
+ Container eeceint-verify-60b8002277c3-reports-1 Removed
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Stopping
+ Container eeceint-verify-60b8002277c3-incidents-1 Stopping
+ Container eeceint-verify-60b8002277c3-logs-1 Stopping
+ Container eeceint-verify-60b8002277c3-threats-1 Stopping
+ Container eeceint-verify-60b8002277c3-assets-1 Stopping
+ Container eeceint-verify-60b8002277c3-threats-1 Stopped
+ Container eeceint-verify-60b8002277c3-threats-1 Removing
+ Container eeceint-verify-60b8002277c3-threats-1 Removed
+ Container eeceint-verify-60b8002277c3-incidents-1 Stopped
+ Container eeceint-verify-60b8002277c3-incidents-1 Removing
+ Container eeceint-verify-60b8002277c3-incidents-1 Removed
+ Container eeceint-verify-60b8002277c3-users-1 Stopping
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Stopped
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Removing
+ Container eeceint-verify-60b8002277c3-vulnerabilities-1 Removed
+ Container eeceint-verify-60b8002277c3-logs-1 Stopped
+ Container eeceint-verify-60b8002277c3-logs-1 Removing
+ Container eeceint-verify-60b8002277c3-assets-1 Stopped
+ Container eeceint-verify-60b8002277c3-assets-1 Removing
+ Container eeceint-verify-60b8002277c3-logs-1 Removed
+ Container eeceint-verify-60b8002277c3-assets-1 Removed
+ Container eeceint-verify-60b8002277c3-users-1 Stopped
+ Container eeceint-verify-60b8002277c3-users-1 Removing
+ Container eeceint-verify-60b8002277c3-users-1 Removed
+ Container eeceint-verify-60b8002277c3-db-init-1 Stopping
+ Container eeceint-verify-60b8002277c3-db-init-1 Stopped
+ Container eeceint-verify-60b8002277c3-db-init-1 Removing
+ Container eeceint-verify-60b8002277c3-db-init-1 Removed
+ Network eeceint-verify-60b8002277c3_backend Removing
+ Network eeceint-verify-60b8002277c3_backend Removed
+$ docker volume rm eeceint-verify-60b8002277c3_sqlite
+eeceint-verify-60b8002277c3_sqlite
+PASS: all nine real services, integrated enhancements, dependency recovery and persistence.

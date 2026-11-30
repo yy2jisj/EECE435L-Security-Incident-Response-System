@@ -1,0 +1,2 @@
+Docker Compose version v5.6.1
+Docker Engine 29.9.2

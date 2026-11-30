@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/report_service/app.py", line 8, in <module>
+    from report_service import sources, statistics
+  File "/app/report_service/statistics.py", line 6, in <module>
+    from incident_service.models import SEVERITIES as INCIDENT_SEVERITIES
+ModuleNotFoundError: No module named 'incident_service'

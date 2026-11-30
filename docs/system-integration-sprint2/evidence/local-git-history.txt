@@ -1,0 +1,3 @@
+244efdc Define a nine-service Compose deployment and SQLite bootstrap
+5ffd241 Include the incident model dependency in the reports runtime
+100af3f Verify all nine services and Compose recovery and persistence
