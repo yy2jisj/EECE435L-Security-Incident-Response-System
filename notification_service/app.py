@@ -1,3 +1,4 @@
+import os
 import sqlite3
 
 from flask import Flask, g, request
@@ -11,6 +12,7 @@ from notification_service import repository
 from notification_service.models import (
     NOTIFICATION_TYPES, SEVERITIES, STATUSES, Notification, notification_id,
 )
+from notification_service.rate_limit import LIMITERS_KEY, configured_limits, rate_limit_response
 from user_service import repository as users
 
 SERVICE = "notifications"
@@ -19,6 +21,7 @@ OWNER_ROLES = (config.ROLE_USER, config.ROLE_ANALYST)
 
 app = Flask(__name__)
 register_error_handlers(app)
+app.extensions[LIMITERS_KEY] = configured_limits(os.environ)
 
 DATABASE_UNAVAILABLE_CODES = {
     sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY,
@@ -66,6 +69,9 @@ def create_notification():
 
     Implemented by: Youssef Al Hajj Youness
     """
+    rejected = rate_limit_response("create")
+    if rejected is not None:
+        return rejected
     data = get_json_body()
     check_fields(data, required=["user_id", "title", "message", "notification_type", "severity_level"])
     new_id = repository.insert_notification(Notification(**data))
@@ -120,6 +126,9 @@ def search_notifications():
 
     Implemented by: Youssef Al Hajj Youness
     """
+    rejected = rate_limit_response("search")
+    if rejected is not None:
+        return rejected
     filters = read_filters(("user_id", "notification_type", "severity_level", "status"))
     for name in request.args:
         if len(request.args.getlist(name)) != 1 or not request.args[name].strip():
