@@ -45,8 +45,9 @@ def handle_database_error(error):
     return error_response("Internal server error", 500)
 
 
-def find_playbook(value, conn):
-    item = repository.get_by_id(playbook_id(value), conn)
+def find_playbook(value, conn, *, include_details=True):
+    load = repository.get_by_id if include_details else repository.get_summary
+    item = load(playbook_id(value), conn)
     if item is None:
         raise ApiError("Playbook not found", 404)
     return item
@@ -107,7 +108,7 @@ def add_response_action(item_id):
     action = ResponseAction(**data)
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_playbook(item_id, conn)
+        item = find_playbook(item_id, conn, include_details=False)
         if repository.step_exists(item["playbook_id"], action.step_number, conn):
             raise ApiError("Step number already exists in this playbook", 409)
         new_id = repository.insert_action(item["playbook_id"], action, conn)
@@ -146,6 +147,7 @@ def update_response_action_status(item_id):
                 raise ApiError("Assigned user not found", 404)
             if assigned["account_status"] != "Active":
                 raise ApiError("Assigned user must have an active account", 400)
+        saved = item
         if any(item[name] != value for name, value in fields.items()):
             repository.update_action(action_id, fields, conn)
             repository.record_action_history(action_id, g.current_user["user_id"], conn)
@@ -154,7 +156,7 @@ def update_response_action_status(item_id):
                       f"assigned user {item['assigned_user_id']} -> {fields['assigned_user_id']}; "
                       f"completion date {item['completion_date']} -> {fields['completion_date']}",
                       "Information", SERVICE, conn)
-        saved = repository.get_action(action_id, conn)
+            saved = repository.get_action(action_id, conn)
     return success_response("Response action updated successfully", saved)
 
 
@@ -168,7 +170,7 @@ def delete_playbook(item_id):
     """
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_playbook(item_id, conn)
+        item = find_playbook(item_id, conn, include_details=False)
         repository.delete_playbook(item["playbook_id"], conn)
         log_event(g.current_user["user_id"], "Playbook deleted",
                   f"Playbook {item['playbook_id']} and its response actions deleted; "
