@@ -45,8 +45,11 @@ def check_owner(user_id):
 
 
 def find_notification(value):
-    """Find an accessible notification without disclosing other recipients."""
-    item = repository.get_by_id(notification_id(value))
+    return require_notification_access(repository.get_by_id(notification_id(value)))
+
+
+def require_notification_access(item):
+    """Distinguish visibility and missing resources without revealing other recipients."""
     caller = g.current_user
     if caller["role"] in OWNER_ROLES:
         if item is None or item["user_id"] != caller["user_id"]:
@@ -102,11 +105,12 @@ def mark_notification_read(item_id):
 
     Implemented by: Youssef Al Hajj Youness
     """
-    item = find_notification(item_id)
-    repository.mark_read(item["notification_id"])
-    log_event(g.current_user["user_id"], "Notification read",
+    caller = g.current_user
+    recipient_id = caller["user_id"] if caller["role"] in OWNER_ROLES else None
+    item = require_notification_access(repository.mark_read(notification_id(item_id), recipient_id))
+    log_event(caller["user_id"], "Notification read",
               f"Notification {item['notification_id']} marked read", "Information", SERVICE)
-    return success_response("Notification marked as read", repository.get_by_id(item["notification_id"]))
+    return success_response("Notification marked as read", item)
 
 
 @app.get(BASE_ROUTE + "/search")
