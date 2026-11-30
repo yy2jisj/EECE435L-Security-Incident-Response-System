@@ -1,0 +1,13 @@
+........................................................... [ 35%]
+..........................................................................................................     [100%]
+165 passed, 119 subtests passed in 241.30s (0:04:01)
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------
+incident_service/__init__.py         0      0      0      0   100%
+incident_service/app.py            147      5     32      5    94%   66, 128, 133, 135, 232
+incident_service/health.py          39      0      2      0   100%
+incident_service/models.py          33      0     12      0   100%
+incident_service/repository.py      20      0      2      0   100%
+----------------------------------------------------------------------------
+TOTAL                              239      5     48      5    97%
+Wrote JSON report to /tmp/s3-linux-coverage.json

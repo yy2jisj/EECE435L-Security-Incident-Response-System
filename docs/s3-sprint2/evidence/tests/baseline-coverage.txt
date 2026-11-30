@@ -1,0 +1,8 @@
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------
+incident_service\__init__.py         0      0      0      0   100%
+incident_service\app.py            125      5     30      5    94%   46, 87, 92, 94, 191
+incident_service\models.py          33      3     12      4    84%   17, 18->22, 21, 24
+incident_service\repository.py      18      0      2      0   100%
+----------------------------------------------------------------------------
+TOTAL                              176      8     44      9    92%
