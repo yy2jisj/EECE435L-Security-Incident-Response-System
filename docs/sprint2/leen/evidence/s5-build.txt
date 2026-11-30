@@ -1,0 +1,30 @@
+pyb build_service
+...........................................................................                                                             [100%]
+75 passed, 81 subtests passed in 46.80s
+Name                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------
+log_service/__init__.py         0      0   100%
+log_service/app.py             79      3    96%   51-53, 153
+log_service/models.py          29      0   100%
+log_service/repository.py      37      0   100%
+log_service/tracking.py        27      0   100%
+---------------------------------------------------------
+TOTAL                         172      3    98%
+PyBuilder version 0.13.25
+Build started at 2026-11-30 21:52:25
+------------------------------------------------------------
+[INFO]  Building eece435l-log-service version 2.0.0
+[INFO]  Executing build in /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/log_service
+[INFO]  Going to execute task build_service
+Verified eece435l-log-service-2.0.0.zip (20 files)
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: eece435l-log-service
+             Version: 2.0.0
+      Base directory: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/log_service
+        Environments: 
+               Tasks: prepare [3 ms] test_service [47400 ms] package_service [6 ms] build_service [0 ms]
+Build finished at 2026-11-30 21:53:13
+Build took 47 seconds (47943 ms)
