@@ -1,6 +1,6 @@
 import sqlite3
 
-from flask import Flask, g, request
+from flask import Flask, g, jsonify, request
 
 from asset_service import repository as assets
 from common import config
@@ -10,7 +10,7 @@ from common.db import get_connection
 from common.errors import ApiError, error_response, register_error_handlers, success_response
 from common.service_client import fetch_resource
 from common.validators import check_fields, choice, get_json_body
-from incident_service import repository
+from incident_service import health, repository
 from incident_service.models import (
     NEXT_STATUS, STATUSES, Incident, incident_id, investigation_note, related_id,
 )
@@ -20,6 +20,7 @@ from user_service import repository as users
 
 SERVICE = "incidents"
 BASE_ROUTE = "/Youssef-Al-Hajj-Youness/incidents"
+PROBE_ROUTE = BASE_ROUTE + "/health"
 
 app = Flask(__name__)
 register_error_handlers(app)
@@ -90,6 +91,27 @@ def check_analyst_via_api(analyst_id):
     ):
         raise ApiError("The users service sent an invalid user directory", 503)
     validate_analyst(next((user for user in directory if user["user_id"] == analyst_id), None))
+
+
+@app.get(PROBE_ROUTE + "/live")
+def liveness():
+    body, status = success_response("Incident service is live", {"live": True})
+    return body, status, {"Cache-Control": "no-store"}
+
+
+@app.get(PROBE_ROUTE + "/ready")
+def readiness():
+    checks = {"sqlite": health.sqlite_ready(), "s1": health.users_ready()}
+    available = all(checks.values())
+    body = jsonify({
+        "status": "success" if available else "error",
+        "message": "Incident service is ready" if available else "Incident service is not ready",
+        "data": {
+            "ready": available,
+            "dependencies": {name: "ready" if healthy else "unavailable" for name, healthy in checks.items()},
+        },
+    })
+    return body, 200 if available else 503, {"Cache-Control": "no-store"}
 
 
 @app.post(BASE_ROUTE)
