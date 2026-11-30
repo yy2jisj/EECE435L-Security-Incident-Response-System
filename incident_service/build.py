@@ -24,6 +24,7 @@ RUNTIME_PACKAGES = ("asset_service", "common", "database", "incident_service",
 @init
 def declare_dependencies(project):
     project.depends_on_requirements(str(ROOT / "requirements.txt"), declaration_only=True)
+    project.depends_on_requirements(str(SERVICE / "requirements-container.txt"), declaration_only=True)
     project.build_depends_on_requirements(str(SERVICE / "requirements-dev.txt"))
 
 
@@ -43,7 +44,8 @@ def s3_test():
 @depends("prepare")
 def s3_package(project, logger):
     artifact = Path(project.expand_path("$dir_target", f"{name}-{version}.zip"))
-    sources = [ROOT / "requirements.txt", ROOT / "database" / "schema.sql"]
+    sources = [ROOT / "requirements.txt", ROOT / "database" / "schema.sql",
+               SERVICE / "requirements-container.txt"]
     for package in RUNTIME_PACKAGES:
         sources.extend(path for path in (ROOT / package).glob("*.py")
                        if path.name not in {"build.py", "profile_s3.py"})

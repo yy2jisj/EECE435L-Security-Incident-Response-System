@@ -4,7 +4,7 @@ PYB ?= pyb
 .PHONY: install build test clean package
 
 install:
-	$(PYTHON) -m pip install -r ../requirements.txt -r requirements-dev.txt
+	$(PYTHON) -m pip install -r ../requirements.txt -r requirements-dev.txt -r requirements-container.txt
 
 build:
 	$(PYB) s3_build
