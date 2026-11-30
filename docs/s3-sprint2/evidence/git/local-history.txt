@@ -1,8 +1,0 @@
-2495a33 (HEAD -> feature/sprint2-s3-incidents) Demonstrate Service 3 incidents and health with Postman
-e9d1af4 Dockerize Service 3 with a readiness health check
-6c1ec5d Bound readiness when S1 name resolution stalls
-282487a Avoid redundant note reads in incident write paths
-f90f12d Add Service 3 liveness and readiness probes
-8fd36c7 Handle Service 3 data store outages and verify HTTP errors
-b0cb6ab Add reproducible Service 3 profiling workloads
-4ddad57 Add Service 3 build and packaging tasks
