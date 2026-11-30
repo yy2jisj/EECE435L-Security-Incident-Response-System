@@ -20,7 +20,7 @@ default_task = "build_service"
 def dependencies(project):
     project.depends_on_requirements(str(SERVICE.parent / "requirements.txt"), declaration_only=True)
     project.depends_on_requirements(str(SERVICE / "requirements-container.txt"), declaration_only=True)
-    project.build_depends_on_requirements(str(SERVICE / "requirements-dev.txt"), declaration_only=True)
+    project.build_depends_on_requirements(str(SERVICE / "requirements-dev.txt"))
 
 
 @task
