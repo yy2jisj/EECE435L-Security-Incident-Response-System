@@ -8,7 +8,7 @@ resource and conflict errors use HTTP 400, 401, 403, 404 and 409 respectively.
 
 import sqlite3
 
-from flask import Flask, g
+from flask import Flask, g, request
 
 from common import config
 from common.audit import log_event
@@ -16,7 +16,7 @@ from common.auth import roles_required
 from common.db import get_connection
 from common.errors import ApiError, error_response, register_error_handlers, success_response
 from common.validators import check_fields, get_json_body
-from playbook_service import repository
+from playbook_service import incident_client, recommendations, repository
 from playbook_service.models import Playbook, ResponseAction, action_update, playbook_id
 from user_service import repository as users
 
@@ -91,6 +91,21 @@ def get_playbook(item_id):
         conn.execute("BEGIN")
         item = find_playbook(item_id, conn)
     return success_response("Playbook retrieved successfully", item)
+
+
+@app.get(BASE_ROUTE + "/recommendations/<item_id>")
+@roles_required(*READ_ROLES, service=SERVICE)
+def recommend_playbooks(item_id):
+    """Rank existing playbooks using metadata from an incident S3 lets the caller see."""
+    incident = incident_client.fetch_incident(
+        playbook_id(item_id, "incident id"), request.headers["Authorization"],
+    )
+    ranked = recommendations.rank(incident, repository.recommendation_candidates())
+    body, status = success_response("Playbook recommendations retrieved successfully", {
+        "incident": incident,
+        "recommendations": ranked,
+    })
+    return body, status, {"Cache-Control": "no-store"}
 
 
 @app.post(BASE_ROUTE + "/<item_id>/actions")
