@@ -6,13 +6,15 @@ status/message/data envelope. Validation, authentication, permission, missing
 resource and conflict errors use HTTP 400, 401, 403, 404 and 409 respectively.
 """
 
+import sqlite3
+
 from flask import Flask, g
 
 from common import config
 from common.audit import log_event
 from common.auth import roles_required
 from common.db import get_connection
-from common.errors import ApiError, register_error_handlers, success_response
+from common.errors import ApiError, error_response, register_error_handlers, success_response
 from common.validators import check_fields, get_json_body
 from playbook_service import repository
 from playbook_service.models import Playbook, ResponseAction, action_update, playbook_id
@@ -25,6 +27,22 @@ READ_ROLES = (config.ROLE_ADMIN, config.ROLE_ANALYST, config.ROLE_AUDITOR)
 
 app = Flask(__name__)
 register_error_handlers(app)
+
+DATABASE_UNAVAILABLE_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY,
+    sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL,
+}
+
+
+@app.errorhandler(sqlite3.OperationalError)
+def handle_database_error(error):
+    code = getattr(error, "sqlite_errorcode", None)
+    if code is not None and (code & 0xff) in DATABASE_UNAVAILABLE_CODES:
+        app.logger.warning("Playbook database unavailable (SQLite code %s)", code)
+        return error_response("Playbook data store is unavailable", 503)
+
+    app.logger.exception("Unexpected error: %s", error)
+    return error_response("Internal server error", 500)
 
 
 def find_playbook(value, conn):
