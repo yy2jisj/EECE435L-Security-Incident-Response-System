@@ -26,9 +26,17 @@ def get_all(conn=None):
     return fetch_all(f"SELECT {PLAYBOOK_COLUMNS} FROM playbooks ORDER BY playbook_id", conn=conn)
 
 
-def get_by_id(item_id, conn):
-    item = fetch_one(f"SELECT {PLAYBOOK_COLUMNS} FROM playbooks WHERE playbook_id = ?",
+def recommendation_candidates():
+    return fetch_all("SELECT playbook_id, playbook_name, incident_category, severity_level FROM playbooks")
+
+
+def get_summary(item_id, conn):
+    return fetch_one(f"SELECT {PLAYBOOK_COLUMNS} FROM playbooks WHERE playbook_id = ?",
                      (item_id,), conn)
+
+
+def get_by_id(item_id, conn):
+    item = get_summary(item_id, conn)
     if item is not None:
         item["response_actions"] = fetch_all(
             f"SELECT {ACTION_COLUMNS} FROM response_actions "

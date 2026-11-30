@@ -6,15 +6,17 @@ status/message/data envelope. Validation, authentication, permission, missing
 resource and conflict errors use HTTP 400, 401, 403, 404 and 409 respectively.
 """
 
-from flask import Flask, g
+import sqlite3
+
+from flask import Flask, g, request
 
 from common import config
 from common.audit import log_event
 from common.auth import roles_required
 from common.db import get_connection
-from common.errors import ApiError, register_error_handlers, success_response
+from common.errors import ApiError, error_response, register_error_handlers, success_response
 from common.validators import check_fields, get_json_body
-from playbook_service import repository
+from playbook_service import incident_client, recommendations, repository
 from playbook_service.models import Playbook, ResponseAction, action_update, playbook_id
 from user_service import repository as users
 
@@ -26,9 +28,26 @@ READ_ROLES = (config.ROLE_ADMIN, config.ROLE_ANALYST, config.ROLE_AUDITOR)
 app = Flask(__name__)
 register_error_handlers(app)
 
+DATABASE_UNAVAILABLE_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY,
+    sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL,
+}
 
-def find_playbook(value, conn):
-    item = repository.get_by_id(playbook_id(value), conn)
+
+@app.errorhandler(sqlite3.OperationalError)
+def handle_database_error(error):
+    code = getattr(error, "sqlite_errorcode", None)
+    if code is not None and (code & 0xff) in DATABASE_UNAVAILABLE_CODES:
+        app.logger.warning("Playbook database unavailable (SQLite code %s)", code)
+        return error_response("Playbook data store is unavailable", 503)
+
+    app.logger.exception("Unexpected error: %s", error)
+    return error_response("Internal server error", 500)
+
+
+def find_playbook(value, conn, *, include_details=True):
+    load = repository.get_by_id if include_details else repository.get_summary
+    item = load(playbook_id(value), conn)
     if item is None:
         raise ApiError("Playbook not found", 404)
     return item
@@ -74,6 +93,21 @@ def get_playbook(item_id):
     return success_response("Playbook retrieved successfully", item)
 
 
+@app.get(BASE_ROUTE + "/recommendations/<item_id>")
+@roles_required(*READ_ROLES, service=SERVICE)
+def recommend_playbooks(item_id):
+    """Rank existing playbooks using metadata from an incident S3 lets the caller see."""
+    incident = incident_client.fetch_incident(
+        playbook_id(item_id, "incident id"), request.headers["Authorization"],
+    )
+    ranked = recommendations.rank(incident, repository.recommendation_candidates())
+    body, status = success_response("Playbook recommendations retrieved successfully", {
+        "incident": incident,
+        "recommendations": ranked,
+    })
+    return body, status, {"Cache-Control": "no-store"}
+
+
 @app.post(BASE_ROUTE + "/<item_id>/actions")
 @roles_required(config.ROLE_ADMIN, config.ROLE_ANALYST, service=SERVICE)
 def add_response_action(item_id):
@@ -89,7 +123,7 @@ def add_response_action(item_id):
     action = ResponseAction(**data)
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_playbook(item_id, conn)
+        item = find_playbook(item_id, conn, include_details=False)
         if repository.step_exists(item["playbook_id"], action.step_number, conn):
             raise ApiError("Step number already exists in this playbook", 409)
         new_id = repository.insert_action(item["playbook_id"], action, conn)
@@ -128,6 +162,7 @@ def update_response_action_status(item_id):
                 raise ApiError("Assigned user not found", 404)
             if assigned["account_status"] != "Active":
                 raise ApiError("Assigned user must have an active account", 400)
+        saved = item
         if any(item[name] != value for name, value in fields.items()):
             repository.update_action(action_id, fields, conn)
             repository.record_action_history(action_id, g.current_user["user_id"], conn)
@@ -136,7 +171,7 @@ def update_response_action_status(item_id):
                       f"assigned user {item['assigned_user_id']} -> {fields['assigned_user_id']}; "
                       f"completion date {item['completion_date']} -> {fields['completion_date']}",
                       "Information", SERVICE, conn)
-        saved = repository.get_action(action_id, conn)
+            saved = repository.get_action(action_id, conn)
     return success_response("Response action updated successfully", saved)
 
 
@@ -150,7 +185,7 @@ def delete_playbook(item_id):
     """
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_playbook(item_id, conn)
+        item = find_playbook(item_id, conn, include_details=False)
         repository.delete_playbook(item["playbook_id"], conn)
         log_event(g.current_user["user_id"], "Playbook deleted",
                   f"Playbook {item['playbook_id']} and its response actions deleted; "

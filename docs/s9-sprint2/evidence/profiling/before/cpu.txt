@@ -1,0 +1,75 @@
+         59862 function calls (59366 primitive calls) in 0.899 seconds
+
+   Ordered by: cumulative time
+   List reduced from 353 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.899    0.899 profile_s9.py:143(execute)
+        4    0.002    0.000    0.899    0.225 profile_s9.py:76(batch)
+       48    0.000    0.000    0.799    0.017 testing.py:204(open)
+       48    0.000    0.000    0.788    0.016 test.py:1062(open)
+       48    0.000    0.000    0.787    0.016 test.py:984(run_wsgi_app)
+       48    0.000    0.000    0.779    0.016 test.py:1230(run_wsgi_app)
+       48    0.000    0.000    0.778    0.016 app.py:1529(__call__)
+       48    0.000    0.000    0.777    0.016 app.py:1479(wsgi_app)
+       48    0.000    0.000    0.768    0.016 app.py:904(full_dispatch_request)
+       48    0.000    0.000    0.765    0.016 app.py:879(dispatch_request)
+       48    0.013    0.000    0.764    0.016 auth.py:107(wrapper)
+       16    0.000    0.000    0.420    0.026 test.py:1168(post)
+       16    0.001    0.000    0.385    0.024 app.py:77(add_response_action)
+       16    0.000    0.000    0.350    0.022 test.py:1163(get)
+       32    0.000    0.000    0.331    0.010 app.py:30(find_playbook)
+       32    0.000    0.000    0.331    0.010 repository.py:29(get_by_id)
+       64    0.001    0.000    0.322    0.005 db.py:22(fetch_all)
+       16    0.000    0.000    0.314    0.020 app.py:67(get_playbook)
+       64    0.000    0.000    0.244    0.004 errors.py:34(success_response)
+       64    0.001    0.000    0.244    0.004 __init__.py:138(jsonify)
+       64    0.009    0.000    0.242    0.004 provider.py:189(response)
+      496    0.000    0.000    0.229    0.000 {built-in method builtins.next}
+      192    0.001    0.000    0.229    0.001 db.py:7(get_connection)
+       96    0.001    0.000    0.228    0.002 provider.py:166(dumps)
+       96    0.001    0.000    0.227    0.002 __init__.py:183(dumps)
+       96    0.001    0.000    0.227    0.002 encoder.py:183(encode)
+       96    0.001    0.000    0.221    0.002 contextlib.py:141(__exit__)
+       96    0.213    0.002    0.213    0.002 encoder.py:205(iterencode)
+       64    0.196    0.003    0.196    0.003 {method 'fetchall' of 'sqlite3.Cursor' objects}
+       96    0.152    0.002    0.152    0.002 {method 'commit' of 'sqlite3.Connection' objects}
+       64    0.123    0.002    0.123    0.002 db.py:30(<listcomp>)
+       96    0.067    0.001    0.067    0.001 {method 'close' of 'sqlite3.Connection' objects}
+      144    0.001    0.000    0.045    0.000 db.py:35(fetch_one)
+       48    0.001    0.000    0.041    0.001 auth.py:62(authenticate)
+      400    0.040    0.000    0.040    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       16    0.000    0.000    0.028    0.002 test.py:1173(put)
+      624    0.013    0.000    0.013    0.000 {method 'join' of 'str' objects}
+       48    0.000    0.000    0.010    0.000 testing.py:193(_request_from_builder_args)
+       16    0.000    0.000    0.010    0.001 app.py:104(update_response_action_status)
+       96    0.000    0.000    0.009    0.000 contextlib.py:132(__enter__)
+       96    0.006    0.000    0.008    0.000 {built-in method _sqlite3.connect}
+       48    0.000    0.000    0.007    0.000 auth.py:51(_get_user_id)
+       96    0.000    0.000    0.007    0.000 wsgi.py:31(get_current_url)
+       48    0.000    0.000    0.006    0.000 api_jwt.py:195(decode)
+       48    0.000    0.000    0.006    0.000 api_jwt.py:105(decode_complete)
+
+
+         59862 function calls (59366 primitive calls) in 0.899 seconds
+
+   Ordered by: cumulative time
+   List reduced from 353 to 16 due to restriction <'playbook_service'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.899    0.899 /work/base/playbook_service/profile_s9.py:143(execute)
+        4    0.002    0.000    0.899    0.225 /work/base/playbook_service/profile_s9.py:76(batch)
+       16    0.001    0.000    0.385    0.024 /work/base/playbook_service/app.py:77(add_response_action)
+       32    0.000    0.000    0.331    0.010 /work/base/playbook_service/app.py:30(find_playbook)
+       32    0.000    0.000    0.331    0.010 /work/base/playbook_service/repository.py:29(get_by_id)
+       16    0.000    0.000    0.314    0.020 /work/base/playbook_service/app.py:67(get_playbook)
+       16    0.000    0.000    0.010    0.001 /work/base/playbook_service/app.py:104(update_response_action_status)
+       48    0.000    0.000    0.003    0.000 /work/base/playbook_service/repository.py:61(get_action)
+       16    0.000    0.000    0.001    0.000 /work/base/playbook_service/repository.py:54(insert_action)
+       16    0.000    0.000    0.001    0.000 /work/base/playbook_service/repository.py:48(step_exists)
+       16    0.000    0.000    0.001    0.000 /work/base/playbook_service/repository.py:74(record_action_history)
+       48    0.000    0.000    0.000    0.000 /work/base/playbook_service/models.py:13(playbook_id)
+       16    0.000    0.000    0.000    0.000 /work/base/playbook_service/models.py:45(action_update)
+       16    0.000    0.000    0.000    0.000 /work/base/playbook_service/models.py:40(__init__)
+       64    0.000    0.000    0.000    0.000 /work/base/playbook_service/app.py:131(<genexpr>)
+       16    0.000    0.000    0.000    0.000 /work/base/playbook_service/models.py:25(positive_integer)

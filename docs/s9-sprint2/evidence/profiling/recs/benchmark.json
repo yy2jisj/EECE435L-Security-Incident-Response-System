@@ -1,0 +1,45 @@
+{
+  "python": "3.11.18",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "sqlite": "3.46.1",
+  "seeded": {
+    "playbooks": 48,
+    "actions": 160,
+    "history": 3200,
+    "incidents": 4
+  },
+  "warmups": 2,
+  "timed_runs": 9,
+  "requests_per_run": 16,
+  "rss_runs": 3,
+  "rss_sample_seconds": 0.01,
+  "scenarios": {
+    "recommendations": {
+      "median_ms": 5.6799118125,
+      "min_ms": 4.957864625,
+      "max_ms": 6.323888875,
+      "stdev_ms": 0.414298699581087,
+      "ms_per_call": [
+        5.74658175,
+        5.23844775,
+        5.4721771875,
+        5.24418525,
+        6.323888875,
+        5.9015858125,
+        4.957864625,
+        5.6799118125,
+        5.8106495625
+      ],
+      "median_peak_rss_mib": 51.2265625,
+      "peak_rss_mib": [
+        51.2265625,
+        51.2265625,
+        51.2265625
+      ],
+      "db_operations_per_call": {
+        "connections": 5,
+        "SELECT": 5
+      }
+    }
+  }
+}

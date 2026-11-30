@@ -12378,9 +12378,1273 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Sprint II - S9 Security Playbooks",
+      "description": "Execute these folders against isolated S1, S3 and S9 deployments using docs/s9-sprint2/verify_deployment.py.",
+      "item": [
+        {
+          "name": "01 S9 Playbook Lifecycle",
+          "item": [
+            {
+              "name": "Create disposable playbook",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"Create disposable playbook\", \"description\": \"Confirm scope and document the response.\", \"incident_category\": \"Malware\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_life_id\", result.data.playbook_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "List playbooks",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_auditor_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "pm.test(\"Created playbook appears\", () => pm.expect(result.data.map(x => x.playbook_id)).to.include(Number(pm.environment.get(\"s9_life_id\"))));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Add second response step",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/{{s9_life_id}}/actions",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"step_number\": 2, \"action_description\": \"Record follow-up actions\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Add first response step",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/{{s9_life_id}}/actions",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"step_number\": 1, \"action_description\": \"Review the incident scope\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_action_id\", result.data.action_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assign action and start work",
+              "request": {
+                "method": "PUT",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/actions/{{s9_action_id}}/status",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"assigned_user_id\": {{s9_analyst_id}}, \"status\": \"In Progress\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "pm.test(\"Assigned analyst recorded\", () => pm.expect(result.data.assigned_user_id).to.eql(Number(pm.environment.get(\"s9_analyst_id\"))));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Complete assigned action",
+              "request": {
+                "method": "PUT",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/actions/{{s9_action_id}}/status",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\": \"Completed\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "pm.test(\"Completion date saved\", () => pm.expect(result.data.completion_date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read ordered steps and history",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/{{s9_life_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_auditor_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "pm.test(\"Steps are ordered\", () => pm.expect(result.data.response_actions.map(x => x.step_number)).to.eql([1, 2]));",
+                      "pm.test(\"State transitions are retained\", () => pm.expect(result.data.action_history.filter(x => x.action_id === Number(pm.environment.get(\"s9_action_id\"))).map(x => x.status)).to.eql([\"Pending\", \"In Progress\", \"Completed\"]));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete disposable playbook",
+              "request": {
+                "method": "DELETE",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/{{s9_life_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read missing playbook",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/{{s9_life_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reject missing required fields",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"Incomplete\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reject missing token",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": []
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reject disallowed S9 role",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_employee_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "02 S9 Response Recommendations",
+          "item": [
+            {
+              "name": "Critical malware playbook",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"Critical malware playbook\", \"description\": \"Confirm scope and document the response.\", \"incident_category\": \"Malware\", \"severity_level\": \"Critical\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_critical_id\", result.data.playbook_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "High malware playbook",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"High malware playbook\", \"description\": \"Confirm scope and document the response.\", \"incident_category\": \"malware\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_high_id\", result.data.playbook_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Second high malware playbook",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"Second high malware playbook\", \"description\": \"Confirm scope and document the response.\", \"incident_category\": \"MALWARE\", \"severity_level\": \"High\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_second_id\", result.data.playbook_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Low malware playbook",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"Low malware playbook\", \"description\": \"Confirm scope and document the response.\", \"incident_category\": \"Malware\", \"severity_level\": \"Low\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_low_id\", result.data.playbook_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Medium phishing playbook",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"playbook_name\": \"Medium phishing playbook\", \"description\": \"Confirm scope and document the response.\", \"incident_category\": \"Phishing\", \"severity_level\": \"Medium\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_phishing_id\", result.data.playbook_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create Malware incident in S3",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_incident_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_employee_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\": \"S9 Demo Malware\", \"description\": \"Review sample incident.\", \"category\": \"Malware\", \"severity_level\": \"High\", \"reporter_id\": {{s9_employee_id}}, \"asset_id\": {{s9_asset_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_primary_id\", result.data.incident_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assign Malware incident to analyst in S3",
+              "request": {
+                "method": "PUT",
+                "url": "{{s9_incident_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{s9_primary_id}}/assign",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"analyst_id\": {{s9_analyst_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create Phishing incident in S3",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_incident_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_employee_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\": \"S9 Demo Phishing\", \"description\": \"Review sample incident.\", \"category\": \"Phishing\", \"severity_level\": \"Medium\", \"reporter_id\": {{s9_employee_id}}, \"asset_id\": {{s9_asset_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_other_id\", result.data.incident_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assign Phishing incident to analyst in S3",
+              "request": {
+                "method": "PUT",
+                "url": "{{s9_incident_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{s9_other_id}}/assign",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"analyst_id\": {{s9_analyst_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create Power Loss incident in S3",
+              "request": {
+                "method": "POST",
+                "url": "{{s9_incident_base_url}}/Youssef-Al-Hajj-Youness/incidents",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_employee_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\": \"S9 Demo Power Loss\", \"description\": \"Review sample incident.\", \"category\": \"Power Loss\", \"severity_level\": \"Critical\", \"reporter_id\": {{s9_employee_id}}, \"asset_id\": {{s9_asset_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "if (result.data) pm.environment.set(\"s9_empty_id\", result.data.incident_id);",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Assign Power Loss incident to analyst in S3",
+              "request": {
+                "method": "PUT",
+                "url": "{{s9_incident_base_url}}/Youssef-Al-Hajj-Youness/incidents/{{s9_empty_id}}/assign",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"analyst_id\": {{s9_analyst_id}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank matching playbooks with reasons",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_primary_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "const ranked = result.data.recommendations;",
+                      "pm.test(\"Two exact matches precede the adjacent match\", () => pm.expect(ranked.map(x => x.playbook_id)).to.eql([\"high\", \"second\", \"critical\"].map(k => Number(pm.environment.get(\"s9_\" + k + \"_id\")))));",
+                      "pm.test(\"Ranking and reasons are explicit\", () => { pm.expect(ranked.map(x => x.rank)).to.eql([1, 2, 3]); pm.expect(ranked.map(x => x.severity_distance)).to.eql([0, 0, 1]); pm.expect(ranked.every(x => x.reasons.length === 2)).to.eql(true); });",
+                      "pm.test(\"Only incident matching fields are exposed\", () => pm.expect(Object.keys(result.data.incident).sort()).to.eql([\"category\", \"incident_id\", \"severity_level\"]));",
+                      "pm.test(\"Recommendation is not cached\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Recommend different playbook for Phishing",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_other_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "pm.test(\"Only phishing playbook applies\", () => pm.expect(result.data.recommendations.map(x => x.playbook_id)).to.eql([Number(pm.environment.get(\"s9_phishing_id\"))]));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Return no eligible playbook",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_empty_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                      "pm.test(\"Recommendations are empty\", () => pm.expect(result.data.recommendations).to.eql([]));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Deny unassigned analyst",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_primary_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_other_analyst_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "pm.test(\"Denial has no incident data\", () => pm.expect(result).to.not.have.property(\"data\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Deny employee at S9",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_primary_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_employee_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reject unknown incident for administrator",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/9223372036854775807",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reject malformed incident identifier",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/not-an-id",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_analyst_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reject unauthenticated recommendation",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_primary_id}}",
+                "header": []
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "03 S9 Controlled Server Error",
+          "item": [
+            {
+              "name": "Controlled server failure",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_fault_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "pm.test(\"Safe error body\", () => pm.expect(result.message).to.eql(\"Internal server error\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "04 S9 Database Outage",
+          "item": [
+            {
+              "name": "Database unavailable",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_fault_base_url}}/Youssef-Al-Hajj-Youness/playbooks",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "pm.test(\"Safe error body\", () => pm.expect(result.message).to.eql(\"Playbook data store is unavailable\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "05 S9 Incident Service Outage",
+          "item": [
+            {
+              "name": "S3 unavailable",
+              "request": {
+                "method": "GET",
+                "url": "{{s9_base_url}}/Youssef-Al-Hajj-Youness/playbooks/recommendations/{{s9_primary_id}}",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{s9_admin_token}}"
+                  }
+                ]
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                      "const result = pm.response.json();",
+                      "pm.test(\"Standard response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                      "pm.test(\"Safe error body\", () => pm.expect(result.message).to.eql(\"The incidents service is unavailable\"));",
+                      "console.log(JSON.stringify({ request: pm.request.method + \" \" + pm.variables.replaceIn(pm.request.url.toString()),",
+                      "  input: pm.request.body ? pm.variables.replaceIn(pm.request.body.raw) : null, status: pm.response.code,",
+                      "  cache_control: pm.response.headers.get(\"Cache-Control\") || null, response: result }));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
+    {
+      "key": "s9_base_url",
+      "value": "http://127.0.0.1:5009",
+      "type": "string"
+    },
+    {
+      "key": "s9_incident_base_url",
+      "value": "http://127.0.0.1:5003",
+      "type": "string"
+    },
     {
       "key": "s8_sprint_base_url",
       "value": "http://127.0.0.1:5008"

@@ -1,0 +1,40 @@
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "05 S9 Incident Service Outage" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 05 S9 Incident Service Outage
+Sub-folder S3 unavailable
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 [503 SERVICE UNAVAILABLE, 211 B, 4 s]
+  Pass  HTTP 503
+  Pass  Standard response envelope
+  Pass  Safe error body
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/1","input":null,"s
+  | tatus":503,"cache_control":null,"response":{"message":
+  | "The incidents service is unavailable","status":"error
+  | "}}'
+  -
+
+---------------------------------------------------------------
+|                         |        executed |          failed |
+--------------------------+-----------------+------------------
+|              iterations |               1 |               0 |
+--------------------------+-----------------+------------------
+|                requests |               1 |               0 |
+--------------------------+-----------------+------------------
+|            test-scripts |               1 |               0 |
+--------------------------+-----------------+------------------
+|      prerequest-scripts |               0 |               0 |
+--------------------------+-----------------+------------------
+|              assertions |               3 |               0 |
+---------------------------------------------------------------
+| total run duration: 4.1 s                                   |
+---------------------------------------------------------------
+| total data received: 68 B (approx)                          |
+---------------------------------------------------------------
+| average response time: 4 s [min: 4 s, max: 4 s, s.d.: 0 us] |
+---------------------------------------------------------------

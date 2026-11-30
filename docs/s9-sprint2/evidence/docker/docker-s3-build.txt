@@ -1,0 +1,57 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.59kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.4s
+
+#3 [internal] load build context
+#3 transferring context: 13.22kB 0.1s
+#3 transferring context: 57.42kB 0.1s done
+#3 DONE 0.2s
+
+#4 [ 1/10] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.1s done
+#4 DONE 0.1s
+
+#5 [ 2/10] WORKDIR /app
+#5 CACHED
+
+#6 [ 5/10] COPY common/ ./common/
+#6 CACHED
+
+#7 [ 6/10] COPY database/ ./database/
+#7 CACHED
+
+#8 [ 7/10] COPY incident_service/ ./incident_service/
+#8 CACHED
+
+#9 [ 4/10] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#9 CACHED
+
+#10 [ 3/10] COPY requirements.txt incident_service/requirements-container.txt /app/
+#10 CACHED
+
+#11 [ 8/10] COPY asset_service/ ./asset_service/
+#11 CACHED
+
+#12 [ 9/10] COPY notification_service/ ./notification_service/
+#12 DONE 0.4s
+
+#13 [10/10] COPY user_service/ ./user_service/
+#13 DONE 0.5s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 0.3s done
+#14 exporting manifest sha256:07dff59e09c82d3b757e47443f477fa36139ec9f3cd5fa46d612651a5ce21f89 0.1s done
+#14 exporting config sha256:dd525d1864e7a282d951698e17e39357cd0c7ed58ef53682fe389cc7cef02334 0.1s done
+#14 exporting attestation manifest sha256:a6c6afe13d2950461fa5e8831a4d215e9b01decd82bdc30e993a1c4cb25949d2 0.1s done
+#14 exporting manifest list sha256:ccde0314525fc867f07bcccd3f19ac1b71eac89b3170b0e53c42c405af8c54fb
+#14 exporting manifest list sha256:ccde0314525fc867f07bcccd3f19ac1b71eac89b3170b0e53c42c405af8c54fb 0.1s done
+#14 naming to docker.io/library/eece435l-s9-s3-integration:local 0.0s done
+#14 unpacking to docker.io/library/eece435l-s9-s3-integration:local
+#14 unpacking to docker.io/library/eece435l-s9-s3-integration:local 0.2s done
+#14 DONE 0.9s
