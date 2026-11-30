@@ -1,0 +1,57 @@
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s3-demo-ul5qncbn\local.postman_environment.json -i "03 S1 Recovery" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Service 3 - Sprint II Verification / 03 S1 Recovery
+Sub-folder Readiness recovered
+
+  GET http://127.0.0.1:61851/Youssef-Al-Hajj-Youness/incidents/health/ready [200 OK, 280 B, 73 ms]
+  Pass  HTTP 200
+  Pass  JSON response contract
+  -
+  | '{"request":"GET http://127.0.0.1:61851/Youssef-Al-Haj
+  | j-Youness/incidents/health/ready","input":"(none)","st
+  | atus":200,"response":{"data":{"dependencies":{"s1":"re
+  | ady","sqlite":"ready"},"ready":true},"message":"Incide
+  | nt service is ready","status":"success"}}'
+  -
+
+Sub-folder Assignment recovered
+
+  PUT http://127.0.0.1:61851/Youssef-Al-Hajj-Youness/incidents/1/assign [200 OK, 483 B, 22 ms]
+  Pass  HTTP 200
+  Pass  JSON response contract
+  -
+  | '{"request":"PUT http://127.0.0.1:61851/Youssef-Al-Haj
+  | j-Youness/incidents/1/assign","input":"{\\"analyst_id\
+  | \": 2}","status":200,"response":{"data":{"asset_id":1,
+  | "assigned_analyst_id":2,"category":"Access review","cr
+  | eation_date":"2026-11-30","description":"Investigate l
+  | ogin alerts.","incident_id":1,"investigation_notes":[]
+  | ,"reporter_id":3,"resolution_date":null,"severity_leve
+  | l":"High","status":"Open","title":"Persistence check"}
+  | ,"message":"Incident assigned successfully","status":"
+  | success"}}'
+  -
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                   2 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                   2 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   0 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                   4 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 336 ms                                         |
+----------------------------------------------------------------------
+| total data received: 484 B (approx)                                |
+----------------------------------------------------------------------
+| average response time: 47 ms [min: 22 ms, max: 73 ms, s.d.: 25 ms] |
+----------------------------------------------------------------------

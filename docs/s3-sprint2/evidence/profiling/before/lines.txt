@@ -1,0 +1,95 @@
+Timer unit: 1e-09 s
+
+Total time: 1.14131 s
+File: /tmp/profile-before-src/incident_service/app.py
+Function: assign_incident at line 117
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   117                                           @app.put(BASE_ROUTE + "/<item_id>/assign")
+   118                                           @roles_required(config.ROLE_ADMIN, service=SERVICE)
+   119                                           def assign_incident(item_id):
+   120                                               """Assign and notify an analyst. Implemented by: Youssef Al Hajj Youness."""
+   121        24    5524204.0 230175.2      0.5      data = get_json_body()
+   122        24     252603.0  10525.1      0.0      check_fields(data, required=["analyst_id"])
+   123        24     159085.0   6628.5      0.0      analyst_id = related_id(data["analyst_id"], "analyst_id")
+   124        24  110124021.0 4.59e+06      9.6      find_incident(item_id)
+   125                                               # No write transaction may be held during the dependency's HTTP request.
+   126        24  500096007.0 2.08e+07     43.8      check_analyst_via_api(analyst_id)
+   127        48  337285921.0 7.03e+06     29.6      with get_connection() as conn:
+   128        24   10547716.0 439488.2      0.9          conn.execute("BEGIN IMMEDIATE")
+   129        24   57530900.0  2.4e+06      5.0          item = find_incident(item_id, conn)
+   130                                                   # Recheck under the lock in case the shared user changed after the API call.
+   131        24    2724614.0 113525.6      0.2          validate_analyst(users.get_by_id(analyst_id, conn))
+   132        24      26478.0   1103.2      0.0          if item["assigned_analyst_id"] != analyst_id:
+   133        24    1519752.0  63323.0      0.1              repository.assign_analyst(item["incident_id"], analyst_id, conn)
+   134        48     869368.0  18111.8      0.1              notification = Notification(
+   135        24      57644.0   2401.8      0.0                  analyst_id, f"Incident #{item['incident_id']} assigned",
+   136        24      44297.0   1845.7      0.0                  f"You have been assigned incident #{item['incident_id']}: {item['title']}",
+   137        24      10570.0    440.4      0.0                  "Incident Assignment", item["severity_level"],
+   138                                                       )
+   139        48    3879976.0  80832.8      0.3              notification_id = notifications.insert_notification(
+   140        24      13635.0    568.1      0.0                  notification, conn, incident_id=item["incident_id"],
+   141                                                       )
+   142        48    3360554.0  70011.5      0.3              log_event(g.current_user["user_id"], "Incident assigned",
+   143        48      68249.0   1421.9      0.0                        f"Incident {item['incident_id']}: analyst {item['assigned_analyst_id']} "
+   144        48      51543.0   1073.8      0.0                        f"-> {analyst_id}", "Information", SERVICE, conn)
+   145        48     936744.0  19515.5      0.1              log_event(g.current_user["user_id"], "Notification created",
+   146        24      42660.0   1777.5      0.0                        f"Notification {notification_id} created for user {analyst_id}",
+   147        24       7818.0    325.8      0.0                        "Information", "notifications", conn)
+   148        24   55391121.0 2.31e+06      4.9          updated = repository.get_by_id(item["incident_id"], conn)
+   149        24   50782709.0 2.12e+06      4.4      return success_response("Incident assigned successfully", updated)
+
+Total time: 0.496746 s
+File: /tmp/profile-before-src/incident_service/app.py
+Function: check_analyst_via_api at line 64
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    64                                           def check_analyst_via_api(analyst_id):
+    65                                               # Service 1 exposes its user directory to administrators, not an ID lookup.
+    66        24  452617094.0 1.89e+07     91.1      directory = fetch_resource("users", "/users/AdamYahya")
+    67        48   43377657.0 903701.2      8.7      if not isinstance(directory, list) or any(
+    68                                                   not isinstance(user, dict) or type(user.get("user_id")) is not int
+    69                                                   or not isinstance(user.get("role"), str)
+    70                                                   or not isinstance(user.get("account_status"), str)
+    71        24       6084.0    253.5      0.0          for user in directory
+    72                                               ):
+    73                                                   raise ApiError("The users service sent an invalid user directory", 503)
+    74        24     745125.0  31046.9      0.2      validate_analyst(next((user for user in directory if user["user_id"] == analyst_id), None))
+
+Total time: 0.30619 s
+File: /tmp/profile-before-src/incident_service/repository.py
+Function: get_by_id at line 21
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    21                                           def get_by_id(incident_id, conn=None):
+    22       192   73541476.0 383028.5     24.0      item = fetch_one(f"SELECT {PUBLIC_COLUMNS} FROM incidents WHERE incident_id = ?",
+    23        96      43854.0    456.8      0.0                       (incident_id,), conn)
+    24        96     179692.0   1871.8      0.1      if item is not None:
+    25       192  232282614.0 1.21e+06     75.9          item["investigation_notes"] = fetch_all(
+    26        96      63905.0    665.7      0.0              "SELECT note_id, incident_id, analyst_id, note_content, created_at "
+    27                                                       "FROM investigation_notes WHERE incident_id = ? ORDER BY note_id",
+    28        96      46100.0    480.2      0.0              (incident_id,), conn,
+    29                                                   )
+    30        96      32812.0    341.8      0.0      return item
+
+Total time: 0.155285 s
+File: /tmp/profile-before-src/incident_service/repository.py
+Function: get_all at line 33
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    33                                           def get_all():
+    34        24  155284909.0 6.47e+06    100.0      return fetch_all(f"SELECT {PUBLIC_COLUMNS} FROM incidents ORDER BY incident_id")
+
+Total time: 2.20057 s
+File: /tmp/profile-before-src/incident_service/profile_s3.py
+Function: write_profiles.<locals>.workload at line 143
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   143                                               def workload():
+   144         5       5998.0   1199.6      0.0          for scenario in SCENARIOS:
+   145         4 2200568924.0  5.5e+08    100.0              run_batch(scenario, count, client, s1_url, headers)

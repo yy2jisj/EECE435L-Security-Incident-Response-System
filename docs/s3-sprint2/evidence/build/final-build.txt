@@ -1,0 +1,71 @@
++ pyb s3_build
+.............................                               [100%]
+29 passed, 13 subtests passed in 19.19s
+PyBuilder version 0.13.25
+Build started at 2026-11-30 16:13:48
+------------------------------------------------------------
+[INFO]  Building eece435l-incident-service version 2.0.0
+[INFO]  Executing build in /project/incident_service
+[INFO]  Going to execute task s3_build
+[INFO]  Verified eece435l-incident-service-2.0.0.zip with 32 files
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: eece435l-incident-service
+             Version: 2.0.0
+      Base directory: /project/incident_service
+        Environments:
+               Tasks: prepare [141 ms] s3_test [20020 ms] s3_package [381 ms] s3_build [0 ms]
+Build finished at 2026-11-30 16:14:56
+Build took 68 seconds (68013 ms)
++ python -m zipfile -t target/eece435l-incident-service-2.0.0.zip
+Done testing
++ python -m zipfile -l target/eece435l-incident-service-2.0.0.zip
+File Name                                             Modified             Size
+asset_service/__init__.py                      2026-11-30 12:18:56            0
+asset_service/app.py                           2026-11-30 12:18:56         6954
+asset_service/models.py                        2026-11-30 12:18:56         2307
+asset_service/repository.py                    2026-11-30 12:18:56         3030
+common/__init__.py                             2026-11-30 12:18:56            0
+common/audit.py                                2026-11-30 12:18:56         1457
+common/auth.py                                 2026-11-30 12:18:56         3943
+common/config.py                               2026-11-30 12:18:56         1295
+common/db.py                                   2026-11-30 12:18:56         2491
+common/errors.py                               2026-11-30 12:18:56         2084
+common/service_client.py                       2026-11-30 12:18:56         1495
+common/validators.py                           2026-11-30 12:18:56         7434
+database/__init__.py                           2026-11-30 12:18:56            0
+database/init_db.py                            2026-11-30 12:18:56         1272
+database/migrate_notifications.py              2026-11-30 12:18:56         1346
+database/migrate_playbooks.py                  2026-11-30 12:18:56         3856
+database/schema.sql                            2026-11-30 12:18:56         8878
+incident_service/__init__.py                   2026-11-30 12:18:56            0
+incident_service/app.py                        2026-11-30 16:02:46        10521
+incident_service/health.py                     2026-11-30 16:10:20         2387
+incident_service/models.py                     2026-11-30 12:18:56         2078
+incident_service/repository.py                 2026-11-30 16:02:46         2287
+incident_service/requirements-container.txt    2026-11-30 16:01:28           16
+notification_service/__init__.py               2026-11-30 12:18:56            0
+notification_service/app.py                    2026-11-30 12:18:56         5653
+notification_service/models.py                 2026-11-30 12:18:56         1986
+notification_service/repository.py             2026-11-30 12:18:56         2880
+requirements.txt                               2026-11-30 12:18:56           69
+user_service/__init__.py                       2026-11-30 12:18:56            0
+user_service/app.py                            2026-11-30 12:18:56         8153
+user_service/models.py                         2026-11-30 12:18:56         1190
+user_service/repository.py                     2026-11-30 12:18:56         2255
++ python -m zipfile -e target/eece435l-incident-service-2.0.0.zip /tmp/s3-release-package
++ cd /tmp/s3-release-package
++ python -m flask --app incident_service.app routes
+Endpoint                Methods  Rule
+----------------------  -------  ---------------------------------------------------
+add_investigation_note  POST     /Youssef-Al-Hajj-Youness/incidents/<item_id>/notes
+assign_incident         PUT      /Youssef-Al-Hajj-Youness/incidents/<item_id>/assign
+create_incident         POST     /Youssef-Al-Hajj-Youness/incidents
+get_all_incidents       GET      /Youssef-Al-Hajj-Youness/incidents
+get_incident            GET      /Youssef-Al-Hajj-Youness/incidents/<item_id>
+liveness                GET      /Youssef-Al-Hajj-Youness/incidents/health/live
+readiness               GET      /Youssef-Al-Hajj-Youness/incidents/health/ready
+static                  GET      /static/<path:filename>
+update_incident_status  PUT      /Youssef-Al-Hajj-Youness/incidents/<item_id>/status

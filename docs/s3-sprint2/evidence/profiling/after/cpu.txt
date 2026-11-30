@@ -1,0 +1,97 @@
+         346689 function calls (345729 primitive calls) in 2.101 seconds
+
+   Ordered by: cumulative time
+   List reduced from 724 to 65 due to restriction <65>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.101    2.101 profile_s3.py:143(workload)
+        4    0.002    0.000    2.101    0.525 profile_s3.py:87(run_batch)
+       72    0.001    0.000    1.733    0.024 testing.py:204(open)
+       72    0.001    0.000    1.699    0.024 test.py:1062(open)
+       72    0.001    0.000    1.696    0.024 test.py:984(run_wsgi_app)
+       72    0.001    0.000    1.664    0.023 test.py:1230(run_wsgi_app)
+       72    0.001    0.000    1.660    0.023 app.py:1529(__call__)
+       72    0.001    0.000    1.659    0.023 app.py:1479(wsgi_app)
+       72    0.001    0.000    1.629    0.023 app.py:904(full_dispatch_request)
+       72    0.001    0.000    1.621    0.023 app.py:879(dispatch_request)
+       72    0.002    0.000    1.619    0.022 auth.py:107(wrapper)
+       24    0.000    0.000    1.168    0.049 test.py:1173(put)
+       24    0.005    0.000    1.074    0.045 app.py:158(assign_incident)
+       48    0.001    0.000    0.796    0.017 api.py:62(get)
+       48    0.001    0.000    0.796    0.017 api.py:14(request)
+       48    0.001    0.000    0.785    0.016 sessions.py:500(request)
+       48    0.002    0.000    0.723    0.015 sessions.py:673(send)
+       48    0.001    0.000    0.637    0.013 adapters.py:613(send)
+       48    0.001    0.000    0.606    0.013 connectionpool.py:598(urlopen)
+       48    0.001    0.000    0.599    0.012 connectionpool.py:383(_make_request)
+       48    0.000    0.000    0.565    0.012 test.py:1163(get)
+       48    0.002    0.000    0.552    0.012 connection.py:607(getresponse)
+      951    0.003    0.000    0.543    0.001 socket.py:704(readinto)
+       24    0.001    0.000    0.542    0.023 app.py:84(check_analyst_via_api)
+      951    0.538    0.001    0.538    0.001 {method 'recv_into' of '_socket.socket' objects}
+       48    0.001    0.000    0.536    0.011 client.py:1399(getresponse)
+       48    0.001    0.000    0.533    0.011 client.py:330(begin)
+       48    0.001    0.000    0.513    0.011 client.py:297(_read_status)
+      336    0.001    0.000    0.512    0.002 {method 'readline' of '_io.BufferedReader' objects}
+       24    0.001    0.000    0.485    0.020 service_client.py:10(fetch_resource)
+     2424    0.003    0.000    0.443    0.000 {built-in method builtins.next}
+      384    0.003    0.000    0.437    0.001 db.py:7(get_connection)
+      960    0.003    0.000    0.403    0.000 contextlib.py:141(__exit__)
+       24    0.006    0.000    0.292    0.012 app.py:144(get_all_incidents)
+       72    0.002    0.000    0.275    0.004 db.py:22(fetch_all)
+      192    0.261    0.001    0.261    0.001 {method 'commit' of 'sqlite3.Connection' objects}
+       72    0.000    0.000    0.191    0.003 errors.py:34(success_response)
+       72    0.001    0.000    0.191    0.003 __init__.py:138(jsonify)
+       72    0.011    0.000    0.189    0.003 provider.py:189(response)
+      216    0.004    0.000    0.182    0.001 db.py:35(fetch_one)
+       24    0.000    0.000    0.182    0.008 repository.py:37(get_all)
+       96    0.001    0.000    0.171    0.002 provider.py:166(dumps)
+       96    0.001    0.000    0.170    0.002 __init__.py:183(dumps)
+       96    0.001    0.000    0.169    0.002 encoder.py:183(encode)
+       96    0.167    0.002    0.167    0.002 encoder.py:205(iterencode)
+      600    0.165    0.000    0.165    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       72    0.001    0.000    0.137    0.002 auth.py:62(authenticate)
+      192    0.132    0.001    0.132    0.001 {method 'close' of 'sqlite3.Connection' objects}
+       72    0.130    0.002    0.130    0.002 {method 'fetchall' of 'sqlite3.Cursor' objects}
+       72    0.002    0.000    0.125    0.002 app.py:59(find_incident)
+       48    0.000    0.000    0.118    0.002 repository.py:26(get_by_id)
+       24    0.002    0.000    0.113    0.005 app.py:151(get_incident)
+       96    0.000    0.000    0.080    0.001 models.py:890(content)
+      432    0.002    0.000    0.080    0.000 {method 'join' of 'bytes' objects}
+      720    0.001    0.000    0.078    0.000 models.py:816(generate)
+      720    0.002    0.000    0.077    0.000 response.py:1262(stream)
+      672    0.006    0.000    0.075    0.000 response.py:1083(read)
+       48    0.074    0.002    0.074    0.002 db.py:32(<listcomp>)
+       96    0.000    0.000    0.072    0.001 repository.py:21(get_summary)
+      720    0.006    0.000    0.060    0.000 response.py:1031(_raw_read)
+      192    0.001    0.000    0.057    0.000 __init__.py:299(loads)
+      192    0.001    0.000    0.054    0.000 decoder.py:332(decode)
+      432    0.004    0.000    0.052    0.000 {built-in method builtins.any}
+      192    0.051    0.000    0.051    0.000 decoder.py:343(raw_decode)
+       24    0.000    0.000    0.050    0.002 models.py:947(json)
+
+
+
+Selected S3 call counts and timings
+         346689 function calls (345729 primitive calls) in 2.101 seconds
+
+   Ordered by: cumulative time
+   List reduced from 724 to 16 due to restriction <'incident_service'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.101    2.101 /tmp/profile-release-src/incident_service/profile_s3.py:143(workload)
+        4    0.002    0.000    2.101    0.525 /tmp/profile-release-src/incident_service/profile_s3.py:87(run_batch)
+       24    0.005    0.000    1.074    0.045 /tmp/profile-release-src/incident_service/app.py:158(assign_incident)
+       24    0.001    0.000    0.542    0.023 /tmp/profile-release-src/incident_service/app.py:84(check_analyst_via_api)
+       24    0.006    0.000    0.292    0.012 /tmp/profile-release-src/incident_service/app.py:144(get_all_incidents)
+       24    0.000    0.000    0.182    0.008 /tmp/profile-release-src/incident_service/repository.py:37(get_all)
+       72    0.002    0.000    0.125    0.002 /tmp/profile-release-src/incident_service/app.py:59(find_incident)
+       48    0.000    0.000    0.118    0.002 /tmp/profile-release-src/incident_service/repository.py:26(get_by_id)
+       24    0.002    0.000    0.113    0.005 /tmp/profile-release-src/incident_service/app.py:151(get_incident)
+       96    0.000    0.000    0.072    0.001 /tmp/profile-release-src/incident_service/repository.py:21(get_summary)
+    14424    0.035    0.000    0.048    0.000 /tmp/profile-release-src/incident_service/app.py:87(<genexpr>)
+       24    0.000    0.000    0.001    0.000 /tmp/profile-release-src/incident_service/repository.py:50(assign_analyst)
+       96    0.001    0.000    0.001    0.000 /tmp/profile-release-src/incident_service/models.py:12(incident_id)
+       48    0.000    0.000    0.000    0.000 /tmp/profile-release-src/incident_service/app.py:75(validate_analyst)
+       24    0.000    0.000    0.000    0.000 /tmp/profile-release-src/incident_service/models.py:28(related_id)
+       48    0.000    0.000    0.000    0.000 /tmp/profile-release-src/incident_service/app.py:94(<genexpr>)

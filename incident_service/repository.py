@@ -18,9 +18,13 @@ def insert_incident(incident, conn):
     )
 
 
-def get_by_id(incident_id, conn=None):
-    item = fetch_one(f"SELECT {PUBLIC_COLUMNS} FROM incidents WHERE incident_id = ?",
+def get_summary(incident_id, conn=None):
+    return fetch_one(f"SELECT {PUBLIC_COLUMNS} FROM incidents WHERE incident_id = ?",
                      (incident_id,), conn)
+
+
+def get_by_id(incident_id, conn=None):
+    item = get_summary(incident_id, conn)
     if item is not None:
         item["investigation_notes"] = fetch_all(
             "SELECT note_id, incident_id, analyst_id, note_content, created_at "

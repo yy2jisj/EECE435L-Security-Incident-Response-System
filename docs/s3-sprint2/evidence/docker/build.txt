@@ -1,0 +1,56 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.54kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.1s
+
+#3 [ 1/10] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#3 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.1s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 3.97kB 0.1s done
+#4 DONE 0.1s
+
+#5 [ 4/10] RUN pip install --no-cache-dir -r requirements.txt -r requirements-container.txt     && mkdir /data     && chown 10001:10001 /data     && chmod 0750 /data
+#5 CACHED
+
+#6 [ 5/10] COPY common/ ./common/
+#6 CACHED
+
+#7 [ 2/10] WORKDIR /app
+#7 CACHED
+
+#8 [ 3/10] COPY requirements.txt incident_service/requirements-container.txt /app/
+#8 CACHED
+
+#9 [ 6/10] COPY database/ ./database/
+#9 CACHED
+
+#10 [ 7/10] COPY incident_service/ ./incident_service/
+#10 DONE 0.1s
+
+#11 [ 8/10] COPY asset_service/ ./asset_service/
+#11 DONE 0.1s
+
+#12 [ 9/10] COPY notification_service/ ./notification_service/
+#12 DONE 0.1s
+
+#13 [10/10] COPY user_service/ ./user_service/
+#13 DONE 0.2s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 0.9s done
+#14 exporting manifest sha256:03d4b94fa9b27ef4b95ff8c19b31d5c001909915b6bd75ce9b44cb91d885842c 0.1s done
+#14 exporting config sha256:efc261b04e5c5a80ce14439c57f036361e2a088afed0e78ebb33219d8db96173 0.0s done
+#14 exporting attestation manifest sha256:b5cf72ee58d35b9d04a0ee5c235ce472caf02a456ec2efad6906a45d2c13b5b2
+#14 exporting attestation manifest sha256:b5cf72ee58d35b9d04a0ee5c235ce472caf02a456ec2efad6906a45d2c13b5b2 0.1s done
+#14 exporting manifest list sha256:f48f5da7453caca364d3d3e859a36547eb3f1b39229b288233d6ef9bf71f4466 0.0s done
+#14 naming to docker.io/library/eece435l-s3-sprint2:local
+#14 naming to docker.io/library/eece435l-s3-sprint2:local 0.0s done
+#14 unpacking to docker.io/library/eece435l-s3-sprint2:local 0.2s done
+#14 DONE 1.4s

@@ -1,4 +1,6 @@
-from flask import Flask, g, request
+import sqlite3
+
+from flask import Flask, g, jsonify, request
 
 from asset_service import repository as assets
 from common import config
@@ -8,7 +10,7 @@ from common.db import get_connection
 from common.errors import ApiError, error_response, register_error_handlers, success_response
 from common.service_client import fetch_resource
 from common.validators import check_fields, choice, get_json_body
-from incident_service import repository
+from incident_service import health, repository
 from incident_service.models import (
     NEXT_STATUS, STATUSES, Incident, incident_id, investigation_note, related_id,
 )
@@ -18,9 +20,26 @@ from user_service import repository as users
 
 SERVICE = "incidents"
 BASE_ROUTE = "/Youssef-Al-Hajj-Youness/incidents"
+PROBE_ROUTE = BASE_ROUTE + "/health"
 
 app = Flask(__name__)
 register_error_handlers(app)
+
+DATABASE_UNAVAILABLE_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY,
+    sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL,
+}
+
+
+@app.errorhandler(sqlite3.OperationalError)
+def handle_database_error(error):
+    code = getattr(error, "sqlite_errorcode", None)
+    if code is not None and (code & 0xff) in DATABASE_UNAVAILABLE_CODES:
+        app.logger.warning("Incident database unavailable (SQLite code %s)", code)
+        return error_response("Incident data store is unavailable", 503)
+
+    app.logger.exception("Unexpected error: %s", error)
+    return error_response("Internal server error", 500)
 
 
 class IncidentAccessError(ApiError):
@@ -37,9 +56,10 @@ def handle_incident_access_error(error):
     return error_response(error.message, error.status_code)
 
 
-def find_incident(value, conn=None):
+def find_incident(value, conn=None, *, include_notes=True):
     """Employees see their reports; analysts see their assigned incidents."""
-    item = repository.get_by_id(incident_id(value), conn)
+    load = repository.get_by_id if include_notes else repository.get_summary
+    item = load(incident_id(value), conn)
     caller = g.current_user
     if caller["role"] == config.ROLE_USER:
         if item is None or item["reporter_id"] != caller["user_id"]:
@@ -72,6 +92,27 @@ def check_analyst_via_api(analyst_id):
     ):
         raise ApiError("The users service sent an invalid user directory", 503)
     validate_analyst(next((user for user in directory if user["user_id"] == analyst_id), None))
+
+
+@app.get(PROBE_ROUTE + "/live")
+def liveness():
+    body, status = success_response("Incident service is live", {"live": True})
+    return body, status, {"Cache-Control": "no-store"}
+
+
+@app.get(PROBE_ROUTE + "/ready")
+def readiness():
+    checks = {"sqlite": health.sqlite_ready(), "s1": health.users_ready()}
+    available = all(checks.values())
+    body = jsonify({
+        "status": "success" if available else "error",
+        "message": "Incident service is ready" if available else "Incident service is not ready",
+        "data": {
+            "ready": available,
+            "dependencies": {name: "ready" if healthy else "unavailable" for name, healthy in checks.items()},
+        },
+    })
+    return body, 200 if available else 503, {"Cache-Control": "no-store"}
 
 
 @app.post(BASE_ROUTE)
@@ -121,12 +162,12 @@ def assign_incident(item_id):
     data = get_json_body()
     check_fields(data, required=["analyst_id"])
     analyst_id = related_id(data["analyst_id"], "analyst_id")
-    find_incident(item_id)
+    find_incident(item_id, include_notes=False)
     # No write transaction may be held during the dependency's HTTP request.
     check_analyst_via_api(analyst_id)
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_incident(item_id, conn)
+        item = find_incident(item_id, conn, include_notes=False)
         # Recheck under the lock in case the shared user changed after the API call.
         validate_analyst(users.get_by_id(analyst_id, conn))
         if item["assigned_analyst_id"] != analyst_id:
@@ -158,7 +199,7 @@ def update_incident_status(item_id):
     status = choice(data["status"], "status", STATUSES)
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_incident(item_id, conn)
+        item = find_incident(item_id, conn, include_notes=False)
         if NEXT_STATUS.get(item["status"]) != status:
             raise ApiError(f"Cannot change incident status from {item['status']} to {status}", 409)
         repository.update_status(item["incident_id"], status, conn)
@@ -178,7 +219,7 @@ def add_investigation_note(item_id):
     content = investigation_note(data["note_content"])
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_incident(item_id, conn)
+        item = find_incident(item_id, conn, include_notes=False)
         note = repository.insert_note(item["incident_id"], g.current_user["user_id"],
                                       content, conn)
         log_event(g.current_user["user_id"], "Investigation note added",
