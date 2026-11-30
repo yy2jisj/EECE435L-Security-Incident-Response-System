@@ -18,7 +18,7 @@ BASE_ROUTE = "/leen-abdallah/threats"
 SEARCH_PARAMETERS = ("threat_type", "threat_value", "severity_level", "source")
 
 app = Flask(__name__)
-register_error_handlers(app)
+register_error_handlers(app, classify_database=True)
 
 
 @app.post(BASE_ROUTE)

@@ -1,3 +1,5 @@
+import sqlite3
+
 from flask import jsonify
 from werkzeug.exceptions import HTTPException
 
@@ -41,7 +43,7 @@ def success_response(message, data=None, status_code=200):
     return jsonify({"status": "success", "message": message, "data": data}), status_code
 
 
-def register_error_handlers(app):
+def register_error_handlers(app, *, classify_database=False, capture=None):
     """Attach the JSON error handlers to a Flask app.
 
     :param app: the Flask application of a service.
@@ -62,5 +64,14 @@ def register_error_handlers(app):
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error):
+        if classify_database and isinstance(error, sqlite3.OperationalError):
+            code = getattr(error, "sqlite_errorcode", 0) & 0xff
+            if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_CANTOPEN):
+                return error_response("Database temporarily unavailable", 503)
+        if capture is not None:
+            event_id = capture(error)
+            response, status = error_response("Internal server error", 500)
+            response.headers["X-Event-ID"] = event_id
+            return response, status
         app.logger.exception("Unexpected error: %s", error)
         return error_response("Internal server error", 500)
