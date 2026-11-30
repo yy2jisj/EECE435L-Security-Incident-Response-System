@@ -1,0 +1,109 @@
+Timer unit: 1e-09 s
+
+Total time: 0.111512 s
+File: /work/release/playbook_service/app.py
+Function: recommend_playbooks at line 96
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    96                                           @app.get(BASE_ROUTE + "/recommendations/<item_id>")
+    97                                           @roles_required(*READ_ROLES, service=SERVICE)
+    98                                           def recommend_playbooks(item_id):
+    99                                               """Rank existing playbooks using metadata from an incident S3 lets the caller see."""
+   100        32   85400528.0 2.67e+06     76.6      incident = incident_client.fetch_incident(
+   101        16     600568.0  37535.5      0.5          playbook_id(item_id, "incident id"), request.headers["Authorization"],
+   102                                               )
+   103        16   22697843.0 1.42e+06     20.4      ranked = recommendations.rank(incident, repository.recommendation_candidates())
+   104        32    2802721.0  87585.0      2.5      body, status = success_response("Playbook recommendations retrieved successfully", {
+   105        16       1886.0    117.9      0.0          "incident": incident,
+   106        16       1634.0    102.1      0.0          "recommendations": ranked,
+   107                                               })
+   108        16       6499.0    406.2      0.0      return body, status, {"Cache-Control": "no-store"}
+
+Total time: 0.00268768 s
+File: /work/release/playbook_service/recommendations.py
+Function: rank at line 12
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    12                                           def rank(incident, playbooks):
+    13                                               """Require matching categories and allow at most one step of severity difference."""
+    14        16     130932.0   8183.2      4.9      category = normalize_category(incident["category"])
+    15        16      23740.0   1483.8      0.9      incident_level = SEVERITY_ORDER[incident["severity_level"]]
+    16        16       5802.0    362.6      0.2      matches = []
+    17       784     115052.0    146.8      4.3      for playbook in playbooks:
+    18       768     739790.0    963.3     27.5          playbook_category = normalize_category(playbook.get("incident_category"))
+    19       768     178532.0    232.5      6.6          if not playbook_category or playbook_category != category:
+    20       256      27370.0    106.9      1.0              continue
+    21       512     151462.0    295.8      5.6          severity = playbook.get("severity_level")
+    22       512     166319.0    324.8      6.2          if not isinstance(severity, str) or severity not in SEVERITY_ORDER:
+    23                                                       continue
+    24       512      77351.0    151.1      2.9          level = SEVERITY_ORDER[severity]
+    25       512     113167.0    221.0      4.2          distance = abs(incident_level - level)
+    26       512      83293.0    162.7      3.1          if distance > 1:
+    27       256      27869.0    108.9      1.0              continue
+    28       512     191253.0    373.5      7.1          matches.append({
+    29       256      38353.0    149.8      1.4              "playbook_id": playbook["playbook_id"],
+    30       256      54854.0    214.3      2.0              "playbook_name": playbook["playbook_name"],
+    31       256      36298.0    141.8      1.4              "incident_category": playbook["incident_category"],
+    32       256      24797.0     96.9      0.9              "severity_level": severity,
+    33       256      26539.0    103.7      1.0              "severity_distance": distance,
+    34       512      64504.0    126.0      2.4              "reasons": ["Category matches the incident",
+    35       256      40751.0    159.2      1.5                          "Severity matches the incident" if distance == 0
+    36       128      18410.0    143.8      0.7                          else "Severity is one level from the incident"],
+    37                                                   })
+    38
+    39        16     228142.0  14258.9      8.5      matches.sort(key=lambda item: (item["severity_distance"], -SEVERITY_ORDER[item["severity_level"]],
+    40                                                                              item["playbook_id"]))
+    41       272      77188.0    283.8      2.9      for position, match in enumerate(matches, 1):
+    42       256      44028.0    172.0      1.6          match["rank"] = position
+    43        16       1881.0    117.6      0.1      return matches
+
+Total time: 0.0839387 s
+File: /work/release/playbook_service/incident_client.py
+Function: fetch_incident at line 14
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    14                                           def fetch_incident(incident_id, authorization):
+    15        16     308341.0  19271.3      0.4      url = f"{config.service_url('incidents').rstrip('/')}{INCIDENT_ROUTE}/{incident_id}"
+    16        16       4707.0    294.2      0.0      try:
+    17        32   82934120.0 2.59e+06     98.8          response = requests.get(url, headers={"Authorization": authorization},
+    18        16       2950.0    184.4      0.0                                  timeout=TIMEOUT_SECONDS, allow_redirects=False)
+    19                                               except requests.RequestException:
+    20                                                   raise ApiError(UNAVAILABLE, 503) from None
+    21
+    22        16      10306.0    644.1      0.0      if response.status_code == 403:
+    23                                                   raise ApiError("Incident is not accessible", 403)
+    24        16       4807.0    300.4      0.0      if response.status_code == 404:
+    25                                                   raise ApiError("Incident not found", 404)
+    26        16       4909.0    306.8      0.0      if response.status_code == 401:
+    27                                                   raise ApiError("Incident authentication was rejected", 401)
+    28        16       3499.0    218.7      0.0      if response.status_code != 200:
+    29                                                   raise ApiError(UNAVAILABLE, 503)
+    30
+    31        16       1855.0    115.9      0.0      try:
+    32        16     494574.0  30910.9      0.6          payload = response.json()
+    33                                               except ValueError:
+    34                                                   raise ApiError(UNAVAILABLE, 503) from None
+    35        16      27184.0   1699.0      0.0      if not isinstance(payload, dict) or payload.get("status") != "success":
+    36                                                   raise ApiError(UNAVAILABLE, 503)
+    37        16       6121.0    382.6      0.0      incident = payload.get("data")
+    38        16       4413.0    275.8      0.0      if not isinstance(incident, dict):
+    39                                                   raise ApiError(UNAVAILABLE, 503)
+    40        16       5044.0    315.2      0.0      category = incident.get("category")
+    41        16       7395.0    462.2      0.0      severity = incident.get("severity_level")
+    42        48      84760.0   1765.8      0.1      if (type(incident.get("incident_id")) is not int or incident["incident_id"] != incident_id
+    43        48      24248.0    505.2      0.0              or not isinstance(category, str) or not category.strip() or severity not in SEVERITIES):
+    44                                                   raise ApiError(UNAVAILABLE, 503)
+    45        16       9437.0    589.8      0.0      return {"incident_id": incident_id, "category": category, "severity_level": severity}
+
+Total time: 0.140348 s
+File: /work/release/playbook_service/profile_s9.py
+Function: profile.<locals>.execute at line 143
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   143                                               def execute():
+   144         2        965.0    482.5      0.0          for case in cases:
+   145         1  140346613.0  1.4e+08    100.0              workload.batch(case, size)

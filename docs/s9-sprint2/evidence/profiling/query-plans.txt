@@ -1,0 +1,4 @@
+EXPLAIN QUERY PLAN SELECT action_id, playbook_id, action_description, step_number, status, assigned_user_id, completion_date FROM response_actions WHERE playbook_id = ? ORDER BY step_number, action_id
+SEARCH response_actions USING INDEX sqlite_autoindex_response_actions_1 (playbook_id=?)
+EXPLAIN QUERY PLAN SELECT * FROM response_action_history WHERE playbook_id = ? ORDER BY history_id
+SCAN response_action_history

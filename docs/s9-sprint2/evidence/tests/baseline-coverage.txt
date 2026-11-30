@@ -1,0 +1,8 @@
+Name                             Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------
+playbook_service\__init__.py         0      0      0      0   100%
+playbook_service\app.py             95      4     16      4    93%   123, 128, 130, 162
+playbook_service\models.py          53      3     26      6    89%   15->19, 18, 21, 55->58, 65, 70->75
+playbook_service\repository.py      25      0      2      0   100%
+----------------------------------------------------------------------------
+TOTAL                              173      7     44     10    92%
