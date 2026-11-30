@@ -1,0 +1,30 @@
+pyb build_service
+...............................                                          [100%]
+31 passed in 13.37s
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+threat_service/__init__.py         0      0   100%
+threat_service/app.py            108      5    95%   52-54, 109, 116, 196
+threat_service/cache.py           22      0   100%
+threat_service/models.py          39      0   100%
+threat_service/repository.py      35      0   100%
+------------------------------------------------------------
+TOTAL                            204      5    98%
+PyBuilder version 0.13.25
+Build started at 2026-11-30 21:52:25
+------------------------------------------------------------
+[INFO]  Building eece435l-threat-service version 2.0.0
+[INFO]  Executing build in /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/threat_service
+[INFO]  Going to execute task build_service
+Verified eece435l-threat-service-2.0.0.zip (20 files)
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: eece435l-threat-service
+             Version: 2.0.0
+      Base directory: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/threat_service
+        Environments: 
+               Tasks: prepare [3 ms] test_service [14014 ms] package_service [6 ms] build_service [0 ms]
+Build finished at 2026-11-30 21:52:40
+Build took 14 seconds (14498 ms)
