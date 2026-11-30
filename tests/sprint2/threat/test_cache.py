@@ -64,3 +64,9 @@ def test_replacement_database_at_same_path_does_not_reuse_catalogue(identities):
         conn.execute("DROP TABLE threat_catalogue_identity")
     init_schema()
     assert client.get(BASE_ROUTE, headers=admin).headers["X-Cache"] == "MISS"
+
+
+def test_very_long_catalogue_id_is_a_client_error(identities):
+    response = app.test_client().get(BASE_ROUTE + "/" + "9" * 5000,
+                                     headers=identities[config.ROLE_ADMIN])
+    assert response.status_code == 400

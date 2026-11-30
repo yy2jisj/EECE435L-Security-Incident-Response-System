@@ -69,3 +69,11 @@ def test_real_sdk_envelope_contains_only_allowlisted_data(monkeypatch):
     assert event["event_id"] == event_id
     assert "private-secret" not in json.dumps(event)
     assert set(event) == {"event_id", "timestamp", "platform", "level", "environment", "tags", "exception"}
+
+
+def test_long_numeric_log_and_user_ids_remain_validation_errors(identities, caplog):
+    client = app.test_client()
+    for prefix in ("/", "/user/"):
+        response = client.get(BASE_ROUTE + prefix + "9" * 5000, headers=identities[config.ROLE_ADMIN])
+        assert response.status_code == 400
+    assert all(record.name != "log_service.runtime" for record in caplog.records)
