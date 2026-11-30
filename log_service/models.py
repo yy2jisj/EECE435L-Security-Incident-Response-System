@@ -2,7 +2,7 @@ import re
 
 from common.audit import SEVERITIES
 from common.errors import ValidationError
-from common.validators import choice, clean_text, parse_id, validate_iso_date
+from common.validators import choice, clean_text, sqlite_id, validate_iso_date
 
 # the largest number SQLite can store in an INTEGER column
 MAX_ID = 9223372036854775807
@@ -15,10 +15,7 @@ def log_id(value):
 
     :raises ValidationError: if it is not a positive whole number or is too large.
     """
-    number = parse_id(value, "log id")
-    if number > MAX_ID:
-        raise ValidationError("log id is too large")
-    return number
+    return sqlite_id(value, "log id")
 
 
 def search_date(value):
@@ -38,10 +35,7 @@ def user_id(value):
 
     :raises ValidationError: if it is not a positive whole number or is too large.
     """
-    number = parse_id(value, "user id")
-    if number > MAX_ID:
-        raise ValidationError("user id is too large")
-    return number
+    return sqlite_id(value, "user id")
 
 
 def validate_user_id(value):

@@ -180,6 +180,15 @@ def parse_id(value, name="id"):
     return number
 
 
+def sqlite_id(value, name):
+    """Parse a route ID within the signed SQLite INTEGER range."""
+    if isinstance(value, str) and value.isascii() and value.isdigit():
+        value = value.lstrip("0") or "0"
+        if len(value) > 19 or (len(value) == 19 and value > "9223372036854775807"):
+            raise ValidationError(f"{name} is too large")
+    return parse_id(value, name)
+
+
 def read_filters(allowed, require_one=True):
     """Read search filters from the URL query string.
 

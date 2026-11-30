@@ -1,0 +1,30 @@
+pyb build_service
+.................................                                        [100%]
+33 passed in 69.62s (0:01:09)
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+report_service/__init__.py         0      0   100%
+report_service/analytics.py       39      1    97%   39
+report_service/app.py             58      1    98%   152
+report_service/sources.py         25      1    96%   29
+report_service/statistics.py      67      0   100%
+------------------------------------------------------------
+TOTAL                            189      3    98%
+PyBuilder version 0.13.25
+Build started at 2026-11-30 21:52:25
+------------------------------------------------------------
+[INFO]  Building eece435l-report-service version 2.0.0
+[INFO]  Executing build in /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/report_service
+[INFO]  Going to execute task build_service
+Verified eece435l-report-service-2.0.0.zip (28 files)
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: eece435l-report-service
+             Version: 2.0.0
+      Base directory: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/report_service
+        Environments:
+               Tasks: prepare [3 ms] test_service [70249 ms] package_service [8 ms] build_service [0 ms]
+Build finished at 2026-11-30 21:53:36
+Build took 70 seconds (70745 ms)

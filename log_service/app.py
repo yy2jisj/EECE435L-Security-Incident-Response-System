@@ -10,6 +10,7 @@ from common.validators import (
     check_fields, choice, clean_text, get_json_body, read_filters,
 )
 from log_service import repository
+from log_service.tracking import register_tracking
 from log_service.models import SEVERITY_LEVELS, AuditLog, search_date
 from log_service.models import log_id as log_id_from_url
 from log_service.models import user_id as user_id_from_url
@@ -19,7 +20,7 @@ BASE_ROUTE = "/leen-abdallah/logs"
 SEARCH_PARAMETERS = ("user_id", "date", "action", "severity_level", "related_service")
 
 app = Flask(__name__)
-register_error_handlers(app)
+register_error_handlers(app, classify_database=True, capture=register_tracking(app))
 
 
 @app.post(BASE_ROUTE)

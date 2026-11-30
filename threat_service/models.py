@@ -1,10 +1,8 @@
 import re
 
 from common.errors import ValidationError
-from common.validators import choice, clean_text, parse_id, validate_ip
+from common.validators import choice, clean_text, sqlite_id, validate_ip
 
-# the largest number SQLite can store in an INTEGER column
-MAX_ID = 9223372036854775807
 THREAT_TYPES = ("IP Address", "Domain", "File Hash", "Malware Signature", "Other")
 SEVERITY_LEVELS = ("Low", "Medium", "High", "Critical")
 
@@ -21,10 +19,7 @@ def threat_id(value):
 
     :raises ValidationError: if it is not a positive whole number or is too large.
     """
-    number = parse_id(value, "threat id")
-    if number > MAX_ID:
-        raise ValidationError("threat id is too large")
-    return number
+    return sqlite_id(value, "threat id")
 
 
 def validate_domain(value):
