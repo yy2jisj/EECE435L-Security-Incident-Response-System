@@ -22,6 +22,7 @@ def incident_api(tmp_path, monkeypatch):
             "VALUES (?, ?, ?, 'unused', 'Security', ?)",
             [(name, name, f"{name}@example.test", role) for name, role in (
                 ("administrator", config.ROLE_ADMIN), ("reporter", config.ROLE_USER),
+                ("analyst", config.ROLE_ANALYST),
             )],
         )
         conn.execute(
@@ -117,3 +118,45 @@ def test_inaccessible_sqlite_returns_503_and_recovers(incident_api, tmp_path, mo
     assert response.status_code == 503
     assert response.get_json() == {"status": "error", "message": "Incident data store is unavailable"}
     assert client.get(app.BASE_ROUTE, headers=headers[config.ROLE_ADMIN]).status_code == 200
+
+
+
+def test_write_paths_only_load_notes_for_returned_detail(incident_api, monkeypatch):
+    client, headers = incident_api
+    admin = headers[config.ROLE_ADMIN]
+    created = client.post(app.BASE_ROUTE, json=incident_payload(), headers=admin)
+    assert created.status_code == 201
+    path = f"{app.BASE_ROUTE}/{created.get_json()['data']['incident_id']}"
+    note = client.post(path + "/notes", json={"note_content": "Original note"}, headers=admin)
+    assert note.status_code == 201
+
+    note_reads = []
+    validations = []
+    fetch_all = repository.fetch_all
+
+    def count_notes(query, params=(), conn=None):
+        if "FROM investigation_notes" in query:
+            note_reads.append("notes")
+        return fetch_all(query, params, conn)
+
+    monkeypatch.setattr(repository, "fetch_all", count_notes)
+    monkeypatch.setattr(app, "check_analyst_via_api", validations.append)
+
+    assigned = client.put(path + "/assign", json={"analyst_id": 3}, headers=admin)
+    assert assigned.status_code == 200
+    assert assigned.get_json()["data"]["investigation_notes"] == [note.get_json()["data"]]
+    assert validations == [3]
+    assert note_reads == ["notes"]
+    note_reads.clear()
+
+    updated = client.put(path + "/status", json={"status": "Under Investigation"}, headers=admin)
+    assert updated.status_code == 200
+    assert updated.get_json()["data"]["investigation_notes"] == [note.get_json()["data"]]
+    assert note_reads == ["notes"]
+    note_reads.clear()
+
+    added = client.post(path + "/notes", json={"note_content": "New note"}, headers=admin)
+    assert added.status_code == 201
+    assert note_reads == []
+    retrieved = client.get(path, headers=admin)
+    assert retrieved.get_json()["data"]["investigation_notes"] == [note.get_json()["data"], added.get_json()["data"]]

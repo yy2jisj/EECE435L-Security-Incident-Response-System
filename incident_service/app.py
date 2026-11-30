@@ -56,9 +56,10 @@ def handle_incident_access_error(error):
     return error_response(error.message, error.status_code)
 
 
-def find_incident(value, conn=None):
+def find_incident(value, conn=None, *, include_notes=True):
     """Employees see their reports; analysts see their assigned incidents."""
-    item = repository.get_by_id(incident_id(value), conn)
+    load = repository.get_by_id if include_notes else repository.get_summary
+    item = load(incident_id(value), conn)
     caller = g.current_user
     if caller["role"] == config.ROLE_USER:
         if item is None or item["reporter_id"] != caller["user_id"]:
@@ -161,12 +162,12 @@ def assign_incident(item_id):
     data = get_json_body()
     check_fields(data, required=["analyst_id"])
     analyst_id = related_id(data["analyst_id"], "analyst_id")
-    find_incident(item_id)
+    find_incident(item_id, include_notes=False)
     # No write transaction may be held during the dependency's HTTP request.
     check_analyst_via_api(analyst_id)
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_incident(item_id, conn)
+        item = find_incident(item_id, conn, include_notes=False)
         # Recheck under the lock in case the shared user changed after the API call.
         validate_analyst(users.get_by_id(analyst_id, conn))
         if item["assigned_analyst_id"] != analyst_id:
@@ -198,7 +199,7 @@ def update_incident_status(item_id):
     status = choice(data["status"], "status", STATUSES)
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_incident(item_id, conn)
+        item = find_incident(item_id, conn, include_notes=False)
         if NEXT_STATUS.get(item["status"]) != status:
             raise ApiError(f"Cannot change incident status from {item['status']} to {status}", 409)
         repository.update_status(item["incident_id"], status, conn)
@@ -218,7 +219,7 @@ def add_investigation_note(item_id):
     content = investigation_note(data["note_content"])
     with get_connection() as conn:
         conn.execute("BEGIN IMMEDIATE")
-        item = find_incident(item_id, conn)
+        item = find_incident(item_id, conn, include_notes=False)
         note = repository.insert_note(item["incident_id"], g.current_user["user_id"],
                                       content, conn)
         log_event(g.current_user["user_id"], "Investigation note added",
