@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS users (
     last_login      TEXT                      
 );
 
+-- Sprint II optimization 2 (Service 1): logins and username lookups compare
+-- with COLLATE NOCASE, which cannot use the case-sensitive UNIQUE index, so
+-- every lookup scanned the whole table. This index matches that collation.
+CREATE INDEX IF NOT EXISTS users_username_nocase ON users (username COLLATE NOCASE);
+
 -- Assets
 CREATE TABLE IF NOT EXISTS assets (
     asset_id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -186,3 +191,55 @@ CREATE TABLE IF NOT EXISTS response_action_history (
 
 CREATE INDEX IF NOT EXISTS response_action_history_action
 ON response_action_history (action_id, history_id);
+
+-- Multi-factor authentication (Service 1, Sprint II). The TOTP seed itself is
+-- never stored: it is derived from MFA_SEED_KEY and seed_salt.
+CREATE TABLE IF NOT EXISTS user_mfa (
+    user_id         INTEGER PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    seed_salt       TEXT NOT NULL,
+    status          TEXT NOT NULL DEFAULT 'Pending'
+                    CHECK (status IN ('Pending', 'Enabled')),
+    last_used_step  INTEGER,
+    failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
+    locked_until    INTEGER,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    enabled_at      TEXT
+);
+
+-- One-time recovery codes, stored as keyed hashes only.
+CREATE TABLE IF NOT EXISTS mfa_recovery_codes (
+    code_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id   INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    code_hash TEXT NOT NULL UNIQUE,
+    used_at   TEXT
+);
+
+CREATE INDEX IF NOT EXISTS mfa_recovery_codes_user
+ON mfa_recovery_codes (user_id);
+
+-- Pending second-factor logins. Only a hash of the challenge token is stored.
+CREATE TABLE IF NOT EXISTS mfa_challenges (
+    challenge_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token_hash   TEXT NOT NULL UNIQUE,
+    user_id      INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    expires_at   INTEGER NOT NULL,
+    attempts     INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    consumed_at  INTEGER
+);
+
+-- Rate limiting (Service 1, Sprint II): sliding-window log of accepted
+-- requests per endpoint bucket and client. rejected = 1 marks the single
+-- "limit reached" row per window that triggers one audit-log entry.
+CREATE TABLE IF NOT EXISTS rate_limit_hits (
+    hit_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    bucket     TEXT NOT NULL,
+    client_key TEXT NOT NULL,
+    hit_at     REAL NOT NULL,
+    rejected   INTEGER NOT NULL DEFAULT 0 CHECK (rejected IN (0, 1))
+);
+
+CREATE INDEX IF NOT EXISTS rate_limit_hits_lookup
+ON rate_limit_hits (bucket, client_key, hit_at);
+
+CREATE INDEX IF NOT EXISTS rate_limit_hits_age
+ON rate_limit_hits (hit_at);

@@ -1,4 +1,4 @@
-from common.db import execute, fetch_all, fetch_one
+from common.db import execute, fetch_one, get_connection
 
 PUBLIC_COLUMNS = (
     "user_id, full_name, username, email, department, role, "
@@ -52,7 +52,17 @@ def get_by_username(username):
 
 
 def get_all():
-    return fetch_all(f"SELECT {PUBLIC_COLUMNS} FROM users ORDER BY user_id")
+    """Every user, built in one pass over the cursor.
+
+    Rows are read as plain tuples and turned into dictionaries directly, so
+    no intermediate list of sqlite3.Row objects is kept in memory (Sprint II
+    optimization 3).
+    """
+    with get_connection() as conn:
+        conn.row_factory = None
+        cursor = conn.execute(f"SELECT {PUBLIC_COLUMNS} FROM users ORDER BY user_id")
+        columns = [column[0] for column in cursor.description]
+        return [dict(zip(columns, row)) for row in cursor]
 
 
 def email_taken_by_other(email, user_id):
