@@ -1,0 +1,25 @@
+{
+  "memory": {
+    "rss_increase_mib": 27.33,
+    "traced_peak_mib": 22.37
+  },
+  "timing": {
+    "lookup": {
+      "total_s": 0.6426,
+      "per_request_ms": 2.142
+    },
+    "login": {
+      "total_s": 0.8709,
+      "per_request_ms": 43.544
+    },
+    "conflict": {
+      "total_s": 1.2028,
+      "per_request_ms": 40.094
+    },
+    "list": {
+      "total_s": 0.3098,
+      "per_request_ms": 61.958
+    }
+  },
+  "cprofile_total_s": 3.1373
+}

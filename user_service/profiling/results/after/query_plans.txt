@@ -1,0 +1,15 @@
+find_for_login: SELECT * FROM users WHERE username = ? COLLATE NOCASE OR email = ?
+    MULTI-INDEX OR
+    INDEX 1
+    SEARCH users USING INDEX users_username_nocase (username=?)
+    INDEX 2
+    SEARCH users USING INDEX sqlite_autoindex_users_2 (email=?)
+    average over 200 runs: 0.003 ms
+
+get_by_username: SELECT user_id FROM users WHERE username = ? COLLATE NOCASE
+    SEARCH users USING COVERING INDEX users_username_nocase (username=?)
+    average over 200 runs: 0.002 ms
+
+email_exists: SELECT user_id FROM users WHERE email = ?
+    SEARCH users USING COVERING INDEX sqlite_autoindex_users_2 (email=?)
+    average over 200 runs: 0.002 ms

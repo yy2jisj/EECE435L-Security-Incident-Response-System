@@ -1,0 +1,6 @@
+scenario   requests   total (s)   per request (ms)
+lookup          300       0.643              2.142
+login            20       0.871             43.544
+conflict         30       1.203             40.094
+list              5       0.310             61.958
+all             355       3.026

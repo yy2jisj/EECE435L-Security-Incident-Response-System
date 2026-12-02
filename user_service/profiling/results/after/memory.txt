@@ -1,0 +1,46 @@
+RSS before the first GET /users:      85.1 MiB
+RSS peak during the first GET /users: 108.8 MiB
+RSS increase:                         23.6 MiB
+tracemalloc peak during GET /users:   22.1 MiB
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/auth.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   117   115.27 MiB   115.27 MiB           1           @wraps(view)
+   118                                                 def wrapper(*args, **kwargs):
+   119   115.28 MiB     0.02 MiB           1               user = authenticate(service)
+   120   115.28 MiB     0.00 MiB           1               if user["role"] not in roles:
+   121                                                         deny(user, "User does not have permission to perform this operation",
+   122                                                              service)
+   123   117.41 MiB   117.41 MiB           1               return view(*args, **kwargs)
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    54   115.28 MiB   115.28 MiB           1   def get_all():
+    55                                             """Every user, built in one pass over the cursor.
+    56                                         
+    57                                             Rows are read as plain tuples and turned into dictionaries directly, so
+    58                                             no intermediate list of sqlite3.Row objects is kept in memory (Sprint II
+    59                                             optimization 3).
+    60                                             """
+    61   124.39 MiB    -0.02 MiB           2       with get_connection() as conn:
+    62   115.28 MiB     0.00 MiB           1           conn.row_factory = None
+    63   115.30 MiB     0.02 MiB           1           cursor = conn.execute(f"SELECT {PUBLIC_COLUMNS} FROM users ORDER BY user_id")
+    64   115.30 MiB     0.00 MiB          10           columns = [column[0] for column in cursor.description]
+    65   124.41 MiB     9.11 MiB       20002           return [dict(zip(columns, row)) for row in cursor]
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/profiling/workload.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   107   115.25 MiB   115.25 MiB           1       def list(self, count=N_LISTS):
+   108   117.42 MiB     0.00 MiB           2           for _ in range(count):
+   109   117.41 MiB   117.41 MiB           1               response = self.client.get("/users/AdamYahya", headers=self.admin)
+   110   117.41 MiB     0.00 MiB           1               assert response.status_code == 200, response.status_code
+   111   117.42 MiB     0.02 MiB           1               assert len(response.get_json()["data"]) == self.users + 1
+
+
