@@ -1,0 +1,33 @@
+# Docker Compose for Service 1 - Users and Authentication (Sprint II)
+# Implemented by: Adam Yahya
+#
+# From user_service/:   docker compose --env-file .env.service1 up -d --build
+# Secrets come from .env.service1 (git-ignored); see .env.service1.example.
+name: service1
+
+services:
+  users:
+    build:
+      context: ..
+      dockerfile: user_service/Dockerfile
+    image: service1-users:2.0.0
+    container_name: service1-users
+    env_file: .env.service1
+    environment:
+      DB_PATH: /data/security_incident.db
+    ports:
+      - "${SERVICE1_HOST_PORT:-8001}:5001"     # host 8001 -> container 5001
+    volumes:
+      - users-data:/data
+    networks:
+      - security-net
+    restart: unless-stopped
+
+networks:
+  security-net:
+    name: security-incident-net
+    driver: bridge
+
+volumes:
+  users-data:
+    name: service1-users-data

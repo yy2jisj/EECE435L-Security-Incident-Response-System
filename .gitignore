@@ -14,3 +14,10 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Sprint II - Service 1 build, test and container files
+user_service/target/
+user_service/.pybuilder/
+.pytest_cache/
+.coverage
+user_service/.env.service1

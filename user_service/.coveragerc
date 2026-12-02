@@ -1,0 +1,19 @@
+# coverage.py settings for Service 1 (used by `make coverage` and the PyBuilder build).
+[run]
+branch = True
+source_pkgs = user_service
+omit =
+    */user_service/tests/*
+    */user_service/build.py
+    */user_service/profiling/*
+
+[report]
+show_missing = True
+skip_empty = True
+precision = 1
+exclude_also =
+    if __name__ == .__main__.:
+
+[html]
+directory = target/coverage-html
+title = Service 1 (Users and Authentication) coverage
