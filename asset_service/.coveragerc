@@ -1,0 +1,19 @@
+# coverage.py settings for Service 2 (used by `make coverage` and the PyBuilder build).
+[run]
+branch = True
+source_pkgs = asset_service
+omit =
+    */asset_service/tests/*
+    */asset_service/build.py
+    */asset_service/profiling/*
+    */asset_service/demo/*
+[report]
+show_missing = True
+skip_empty = True
+precision = 1
+exclude_also =
+    if __name__ == .__main__.:
+
+[html]
+directory = target/coverage-html
+title = Service 2 (Assets) coverage

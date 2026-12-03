@@ -1,0 +1,8 @@
+scenario   requests   total (s)   per request (ms)
+detail          300       0.388              1.294
+search           60       0.111              1.852
+create          100       0.124              1.240
+update          100       0.124              1.241
+reject          100       0.054              0.538
+list              5       0.099             19.762
+all             665       0.900

@@ -1,0 +1,54 @@
+RSS before the first GET /assets:      86.2 MiB
+RSS peak during the first GET /assets: 93.5 MiB
+RSS increase:                          7.3 MiB
+tracemalloc peak during GET /assets:   7.9 MiB
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/app.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   136   100.42 MiB   100.42 MiB           1   @app.get("/assets/AdamYahya")
+   137                                         @roles_required(config.ROLE_ADMIN, config.ROLE_AUDITOR, service=SERVICE)
+   138                                         def get_all_assets():
+   139                                             """Return every asset (Security Administrator and Auditor only).
+   140                                         
+   141                                             Implemented by: Adam Yahya
+   142                                             """
+   143   101.22 MiB   101.22 MiB           1       return success_response("Assets retrieved successfully", repository.get_all())
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    34   100.42 MiB   100.42 MiB           1   def get_all():
+    35   101.22 MiB   101.22 MiB           1       return fetch_all(SELECT_ASSET + " ORDER BY a.asset_id")
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/db.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    22   100.42 MiB   100.42 MiB           1   def fetch_all(query, params=(), conn=None):
+    23                                             """Run a SELECT and return every row as a list of dictionaries.
+    24                                         
+    25                                             :param query: SQL text with ``?`` placeholders.
+    26                                             :param params: values for the placeholders.
+    27                                             :param conn: optional open connection (to share one transaction).
+    28                                             """
+    29   100.42 MiB     0.00 MiB           1       if conn is not None:
+    30                                                 return [dict(row) for row in conn.execute(query, params).fetchall()]
+    31   101.22 MiB    -0.02 MiB           2       with get_connection() as own:
+    32   101.23 MiB     0.81 MiB        5001           return [dict(row) for row in own.execute(query, params).fetchall()]
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/profiling/workload.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   175   100.41 MiB   100.41 MiB           1       def list(self, count=N_LISTS):
+   176   101.22 MiB     0.00 MiB           2           for _ in range(count):
+   177   101.22 MiB   101.22 MiB           1               response = self.client.get("/assets/AdamYahya", headers=self.admin)
+   178   101.22 MiB     0.00 MiB           1               assert response.status_code == 200, response.status_code
+   179   101.22 MiB     0.00 MiB           1               assert len(response.get_json()["data"]) >= self.assets
+
+

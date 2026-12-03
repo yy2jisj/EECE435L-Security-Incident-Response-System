@@ -5,6 +5,18 @@ ASSET_TYPES = ("Server", "Workstation", "Database", "Application",
                "Network Device", "Cloud Resource")
 CRITICALITY_LEVELS = ("Low", "Medium", "High", "Critical")
 ASSET_STATUSES = ("Active", "Inactive", "Under Maintenance")
+# longer numbers do not fit in SQLite and would end as a server error
+MAX_NUMBER_DIGITS = 15
+
+
+def parse_number(text, name):
+    """``parse_id`` with a length limit.
+
+    :raises ValidationError: if the number is too long or not a positive whole number.
+    """
+    if len(text) > MAX_NUMBER_DIGITS:
+        raise ValidationError(f"{name} is too large")
+    return parse_id(text, name)
 
 
 def check_owner_id(value):
@@ -12,7 +24,7 @@ def check_owner_id(value):
     # bool is a kind of int in Python, so True would slip through without this
     if isinstance(value, bool) or not isinstance(value, (int, str)):
         raise ValidationError("owner_id must be a positive whole number")
-    return parse_id(str(value), "owner_id")
+    return parse_number(str(value), "owner_id")
 
 
 class Asset:

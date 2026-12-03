@@ -1,0 +1,69 @@
+=== Top 25 by cumulative time ===
+         430820 function calls (427570 primitive calls) in 1.478 seconds
+
+   Ordered by: cumulative time
+   List reduced from 413 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.478    1.478 workload.py:115(run_all)
+      355    0.001    0.000    1.407    0.004 testing.py:204(open)
+      355    0.001    0.000    1.378    0.004 test.py:1062(open)
+      355    0.001    0.000    1.375    0.004 test.py:984(run_wsgi_app)
+      355    0.001    0.000    1.352    0.004 test.py:1230(run_wsgi_app)
+      355    0.000    0.000    1.348    0.004 app.py:1529(__call__)
+      355    0.001    0.000    1.348    0.004 app.py:1479(wsgi_app)
+      355    0.000    0.000    1.324    0.004 app.py:904(full_dispatch_request)
+      355    0.000    0.000    1.316    0.004 app.py:879(dispatch_request)
+       55    0.000    0.000    1.050    0.019 rate_limit.py:121(wrapper)
+       50    0.000    0.000    0.878    0.018 test.py:1168(post)
+        1    0.000    0.000    0.857    0.857 workload.py:93(login)
+       20    0.000    0.000    0.850    0.043 app.py:124(login)
+       20    0.000    0.000    0.791    0.040 app.py:34(_check_password)
+       20    0.000    0.000    0.791    0.040 security.py:127(check_password_hash)
+       20    0.000    0.000    0.791    0.040 security.py:36(_hash_internal)
+       20    0.790    0.040    0.790    0.040 {built-in method _hashlib.scrypt}
+      305    0.000    0.000    0.529    0.002 test.py:1163(get)
+        1    0.001    0.001    0.341    0.341 workload.py:88(lookup)
+      695    0.002    0.000    0.287    0.000 db.py:35(fetch_one)
+      300    0.000    0.000    0.263    0.001 app.py:523(get_user)
+        1    0.006    0.006    0.259    0.259 workload.py:107(list)
+        5    0.000    0.000    0.187    0.037 auth.py:117(wrapper)
+        5    0.006    0.001    0.184    0.037 app.py:512(get_all_users)
+     1480    0.181    0.000    0.181    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+
+
+
+=== Top 25 by own (total) time ===
+         430820 function calls (427570 primitive calls) in 1.478 seconds
+
+   Ordered by: internal time
+   List reduced from 413 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    0.790    0.040    0.790    0.040 {built-in method _hashlib.scrypt}
+     1480    0.181    0.000    0.181    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+        5    0.107    0.021    0.110    0.022 repository.py:54(get_all)
+      740    0.082    0.000    0.082    0.000 {method 'close' of 'sqlite3.Connection' objects}
+      445    0.068    0.000    0.068    0.000 encoder.py:207(iterencode)
+      665    0.063    0.000    0.063    0.000 decoder.py:351(raw_decode)
+      740    0.036    0.000    0.042    0.000 {built-in method _sqlite3.connect}
+        5    0.006    0.001    0.184    0.037 app.py:512(get_all_users)
+        1    0.006    0.006    0.259    0.259 workload.py:107(list)
+      740    0.005    0.000    0.005    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+    56677    0.004    0.000    0.005    0.000 {built-in method builtins.isinstance}
+      740    0.003    0.000    0.005    0.000 functools.py:35(update_wrapper)
+8195/7485    0.003    0.000    0.003    0.000 {method 'decode' of 'bytes' objects}
+      355    0.002    0.000    0.010    0.000 test.py:671(get_environ)
+11465/10755    0.002    0.000    0.003    0.000 {method 'encode' of 'str' objects}
+     4615    0.002    0.000    0.003    0.000 parse.py:205(_hostinfo)
+     2130    0.002    0.000    0.004    0.000 urls.py:37(_unquote_partial)
+     5580    0.002    0.000    0.004    0.000 structures.py:22(iter_multi_items)
+    11069    0.002    0.000    0.002    0.000 {built-in method builtins.getattr}
+      695    0.002    0.000    0.287    0.000 db.py:35(fetch_one)
+     3195    0.002    0.000    0.004    0.000 parse.py:164(hostname)
+      710    0.002    0.000    0.014    0.000 urls.py:61(uri_to_iri)
+      710    0.002    0.000    0.004    0.000 request.py:125(__init__)
+      606    0.001    0.000    0.003    0.000 parse.py:499(_urlsplit)
+      355    0.001    0.000    0.076    0.000 provider.py:189(response)
+
+

@@ -1,0 +1,377 @@
+Timer unit: 0.001 s
+
+Total time: 0.092589 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/app.py
+Function: add_asset at line 87
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    87                                           @app.post("/assets/AdamYahya")
+    88                                           @roles_required(config.ROLE_ADMIN, service=SERVICE)
+    89                                           def add_asset():
+    90                                               """Add a new asset (Security Administrator only).
+    91                                           
+    92                                               Implemented by: Adam Yahya
+    93                                               """
+    94       200          0.4      0.0      0.4      caller = g.current_user
+    95       200          7.8      0.0      8.4      data = get_json_body()
+    96       400          1.1      0.0      1.1      check_fields(
+    97       200          0.0      0.0      0.0          data,
+    98       200          0.0      0.0      0.0          required=["asset_name", "asset_type", "ip_address", "department",
+    99                                                             "owner_id", "criticality_level"],
+   100       200          0.0      0.0      0.0          allowed=["operating_system", "location", "status"],
+   101                                               )
+   102       400          4.5      0.0      4.9      asset = Asset(
+   103       200          0.0      0.0      0.0          data["asset_name"], data["asset_type"], data["ip_address"],
+   104       200          0.0      0.0      0.0          data["department"], data["owner_id"], data["criticality_level"],
+   105       200          0.0      0.0      0.0          data.get("operating_system"), data.get("location"),
+   106       200          0.0      0.0      0.0          data.get("status", "Active"),
+   107                                               )
+   108                                               # one connection and one transaction: the owner check, the insert, the
+   109                                               # audit entry and the read-back commit together (optimization 2)
+   110       200         42.8      0.2     46.2      with get_connection() as conn:
+   111       100         27.1      0.3     29.3          check_owner_exists(asset.owner_id, conn)
+   112       100          2.2      0.0      2.4          new_id = repository.insert_asset(asset, conn)
+   113       200          1.4      0.0      1.5          log_event(caller["user_id"], "Asset created",
+   114       200          0.1      0.0      0.1                    f"Asset '{asset.asset_name}' (id {new_id}) created with "
+   115       200          0.0      0.0      0.0                    f"criticality {asset.criticality_level}", "Information", SERVICE,
+   116       100          0.0      0.0      0.0                    conn)
+   117       100          1.5      0.0      1.6          created = repository.get_by_id(new_id, conn)
+   118       100          3.5      0.0      3.8      return success_response("Asset created successfully", created, 201)
+
+Total time: 0.080316 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/app.py
+Function: search_assets at line 121
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   121                                           @app.get("/assets/search/AdamYahya")
+   122                                           @roles_required(config.ROLE_ADMIN, config.ROLE_ANALYST, config.ROLE_AUDITOR,
+   123                                                           service=SERVICE)
+   124                                           def search_assets():
+   125                                               """Search assets by name, type, IP address, department or criticality.
+   126                                           
+   127                                               Filters can be combined. Name and department match part of the text.
+   128                                           
+   129                                               Implemented by: Adam Yahya
+   130                                               """
+   131        60          1.7      0.0      2.1      filters = clean_filters(read_filters(SEARCH_PARAMETERS))
+   132        60         64.7      1.1     80.6      assets = repository.search(filters)
+   133        60         13.8      0.2     17.2      return success_response(f"{len(assets)} asset(s) found", assets)
+
+Total time: 0.246182 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/app.py
+Function: get_asset at line 146
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   146                                           @app.get("/assets/<asset_id>/AdamYahya")
+   147                                           @roles_required(config.ROLE_ADMIN, config.ROLE_ANALYST, config.ROLE_AUDITOR,
+   148                                                           service=SERVICE)
+   149                                           def get_asset(asset_id):
+   150                                               """Return one asset with its related incidents and vulnerabilities.
+   151                                           
+   152                                               Implemented by: Adam Yahya
+   153                                               """
+   154       300          0.5      0.0      0.2      asset_id = parse_number(asset_id, "asset id")
+   155       300        235.8      0.8     95.8      detail = repository.get_detail(asset_id)
+   156       300          0.0      0.0      0.0      if detail is None:
+   157                                                   raise ApiError("Asset not found", 404)
+   158       300          0.1      0.0      0.0      asset = detail["asset"]
+   159       300          0.1      0.0      0.0      asset["related_incidents"] = detail["incidents"]
+   160       300          0.1      0.0      0.0      asset["related_vulnerabilities"] = detail["vulnerabilities"]
+   161       300          9.6      0.0      3.9      return success_response("Asset retrieved successfully", asset)
+
+Total time: 0.083574 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/app.py
+Function: update_asset at line 164
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   164                                           @app.put("/assets/<asset_id>/AdamYahya")
+   165                                           @roles_required(config.ROLE_ADMIN, service=SERVICE)
+   166                                           def update_asset(asset_id):
+   167                                               """Update an asset's name, owner, department, criticality and/or status.
+   168                                           
+   169                                               Implemented by: Adam Yahya
+   170                                               """
+   171       100          0.2      0.0      0.2      caller = g.current_user
+   172       100          0.2      0.0      0.2      asset_id = parse_number(asset_id, "asset id")
+   173       100          3.8      0.0      4.5      data = get_json_body()
+   174       100          0.3      0.0      0.3      check_fields(data, allowed=["asset_name", "owner_id", "department",
+   175                                                                           "criticality_level", "status"])
+   176       100          0.5      0.0      0.5      fields = clean_update_fields(data)
+   177                                           
+   178       200         44.4      0.2     53.2      with get_connection() as conn:           # one transaction (optimization 2)
+   179       100         27.2      0.3     32.6          if repository.get_by_id(asset_id, conn) is None:
+   180                                                       raise ApiError("Asset not found", 404)
+   181       100          0.0      0.0      0.0          if "owner_id" in fields:
+   182                                                       check_owner_exists(fields["owner_id"], conn)
+   183       100          1.5      0.0      1.8          repository.update_asset(asset_id, fields, conn)
+   184       200          1.5      0.0      1.8          log_event(caller["user_id"], "Asset updated",
+   185       100          0.1      0.0      0.1                    f"Asset {asset_id} updated fields: {', '.join(fields)}",
+   186       100          0.0      0.0      0.0                    "Information", SERVICE, conn)
+   187       100          0.7      0.0      0.8          updated = repository.get_by_id(asset_id, conn)
+   188       100          3.3      0.0      3.9      return success_response("Asset updated successfully", updated)
+
+Total time: 0.077477 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/app.py
+Function: get_all_assets at line 136
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   136                                           @app.get("/assets/AdamYahya")
+   137                                           @roles_required(config.ROLE_ADMIN, config.ROLE_AUDITOR, service=SERVICE)
+   138                                           def get_all_assets():
+   139                                               """Return every asset (Security Administrator and Auditor only).
+   140                                           
+   141                                               Implemented by: Adam Yahya
+   142                                               """
+   143         5         77.5     15.5    100.0      return success_response("Assets retrieved successfully", repository.get_all())
+
+Total time: 0.026969 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: owner_exists at line 12
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    12                                           def owner_exists(owner_id, conn=None):
+    13       100         26.9      0.3     99.9      row = fetch_one("SELECT user_id FROM users WHERE user_id = ?", (owner_id,), conn)
+    14       100          0.0      0.0      0.1      return row is not None
+
+Total time: 0.002172 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: insert_asset at line 17
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    17                                           def insert_asset(asset, conn=None):
+    18                                               """Save a validated Asset and return its new asset_id."""
+    19       200          2.1      0.0     95.7      return execute(
+    20       100          0.0      0.0      0.8          "INSERT INTO assets (asset_name, asset_type, ip_address, operating_system, "
+    21                                                   "department, owner_id, location, criticality_level, status) "
+    22                                                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    23       200          0.0      0.0      1.7          (asset.asset_name, asset.asset_type, asset.ip_address,
+    24       100          0.0      0.0      0.5           asset.operating_system, asset.department, asset.owner_id,
+    25       100          0.0      0.0      0.7           asset.location, asset.criticality_level, asset.status),
+    26       100          0.0      0.0      0.7          conn,
+    27                                               )
+
+Total time: 0.105593 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: get_by_id at line 30
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    30                                           def get_by_id(asset_id, conn=None):
+    31       600        105.6      0.2    100.0      return fetch_one(SELECT_ASSET + " WHERE a.asset_id = ?", (asset_id,), conn)
+
+Total time: 0.053078 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: get_all at line 34
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    34                                           def get_all():
+    35         5         53.1     10.6    100.0      return fetch_all(SELECT_ASSET + " ORDER BY a.asset_id")
+
+Total time: 0.050158 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: get_incidents at line 38
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    38                                           def get_incidents(asset_id, conn=None):
+    39       600         50.1      0.1     99.9      return fetch_all(
+    40       300          0.0      0.0      0.1          "SELECT incident_id, title, severity_level, status, creation_date "
+    41       300          0.0      0.0      0.1          "FROM incidents WHERE asset_id = ?", (asset_id,), conn)
+
+Total time: 0.054622 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: get_vulnerabilities at line 44
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    44                                           def get_vulnerabilities(asset_id, conn=None):
+    45       600         54.6      0.1     99.9      return fetch_all(
+    46       300          0.0      0.0      0.1          "SELECT vulnerability_id, title, cve_id, severity_level, status "
+    47       300          0.0      0.0      0.1          "FROM vulnerabilities WHERE asset_id = ?", (asset_id,), conn)
+
+Total time: 0.064687 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: search at line 64
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    64                                           def search(filters):
+    65                                               """Find assets matching every filter that was given."""
+    66        60          0.0      0.0      0.0      query, params = SELECT_ASSET + " WHERE 1 = 1", []
+    67                                           
+    68                                               # name and department can match part of the text, the others must match exactly
+    69        60          0.0      0.0      0.0      if "asset_name" in filters:
+    70        15          0.0      0.0      0.0          query += " AND a.asset_name LIKE ?"
+    71        15          0.0      0.0      0.0          params.append("%" + filters["asset_name"] + "%")
+    72        60          0.0      0.0      0.0      if "department" in filters:
+    73        15          0.0      0.0      0.0          query += " AND a.department LIKE ?"
+    74        15          0.0      0.0      0.0          params.append("%" + filters["department"] + "%")
+    75       240          0.0      0.0      0.1      for column in ("asset_type", "ip_address", "criticality_level"):
+    76       180          0.0      0.0      0.0          if column in filters:
+    77        45          0.0      0.0      0.0              query += f" AND a.{column} = ?"
+    78        45          0.0      0.0      0.0              params.append(filters[column])
+    79        60         64.6      1.1     99.8      return fetch_all(query + " ORDER BY a.asset_id", tuple(params))
+
+Total time: 0.001462 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/repository.py
+Function: update_asset at line 82
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    82                                           def update_asset(asset_id, fields, conn=None):
+    83                                               """Update the given fields. The column names come from our own code only."""
+    84       100          0.2      0.0     10.5      columns = ", ".join(f"{name} = ?" for name in fields)
+    85       200          1.3      0.0     86.7      execute(f"UPDATE assets SET {columns} WHERE asset_id = ?",
+    86       100          0.0      0.0      2.8              (*fields.values(), asset_id), conn)
+
+Total time: 0.22184 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/db.py
+Function: fetch_all at line 22
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    22                                           def fetch_all(query, params=(), conn=None):
+    23                                               """Run a SELECT and return every row as a list of dictionaries.
+    24                                           
+    25                                               :param query: SQL text with ``?`` placeholders.
+    26                                               :param params: values for the placeholders.
+    27                                               :param conn: optional open connection (to share one transaction).
+    28                                               """
+    29       665          0.1      0.0      0.1      if conn is not None:
+    30       600        104.2      0.2     47.0          return [dict(row) for row in conn.execute(query, params).fetchall()]
+    31       130         15.4      0.1      7.0      with get_connection() as own:
+    32        65        102.1      1.6     46.0          return [dict(row) for row in own.execute(query, params).fetchall()]
+
+Total time: 0.409903 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/db.py
+Function: fetch_one at line 35
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    35                                           def fetch_one(query, params=(), conn=None):
+    36                                               """Run a SELECT and return the first row as a dictionary, or ``None``.
+    37                                           
+    38                                               :param query: SQL text with ``?`` placeholders.
+    39                                               :param params: values for the placeholders.
+    40                                               :param conn: optional open connection (to share one transaction).
+    41                                               """
+    42      1365          0.3      0.0      0.1      if conn is not None:
+    43       700        130.8      0.2     31.9          row = conn.execute(query, params).fetchone()
+    44       700          0.9      0.0      0.2          return dict(row) if row else None
+    45      1330        120.1      0.1     29.3      with get_connection() as own:
+    46       665        157.2      0.2     38.3          row = own.execute(query, params).fetchone()
+    47       665          0.6      0.0      0.2          return dict(row) if row else None
+
+Total time: 0.005119 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/db.py
+Function: execute at line 50
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    50                                           def execute(query, params=(), conn=None):
+    51                                               """Run an INSERT, UPDATE or DELETE.
+    52                                           
+    53                                               :param query: SQL text with ``?`` placeholders.
+    54                                               :param params: values for the placeholders.
+    55                                               :param conn: optional open connection (the caller then commits).
+    56                                               :return: ``lastrowid`` for inserts, otherwise the number of rows changed.
+    57                                               """
+    58       400          0.1      0.0      1.2      if conn is not None:
+    59       400          5.0      0.0     96.9          cursor = conn.execute(query, params)
+    60       400          0.1      0.0      2.0          return cursor.lastrowid if cursor.lastrowid else cursor.rowcount
+    61                                               with get_connection() as own:
+    62                                                   cursor = own.execute(query, params)
+    63                                                   return cursor.lastrowid if cursor.lastrowid else cursor.rowcount
+
+Total time: 0.319109 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/auth.py
+Function: authenticate at line 70
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    70                                           def authenticate(service):
+    71                                               """Identify caller from token and load current record.
+    72                                           
+    73                                               :param service: name of the calling service (used in audit logs).
+    74                                               :return: the user as a dictionary (never includes the password hash).
+    75                                               :raises ApiError: 401 if the token is missing, invalid or expired, 403 if
+    76                                                   the account is not Active.
+    77                                               """
+    78       665          3.1      0.0      1.0      token = _get_token(service)
+    79       665         33.0      0.0     10.4      claims = _get_claims(token, service)
+    80       665          0.1      0.0      0.0      user_id = claims["user_id"]
+    81                                           
+    82      1330        278.9      0.2     87.4      user = fetch_one(
+    83       665          0.1      0.0      0.0          "SELECT user_id, username, full_name, email, department, role, account_status "
+    84                                                   "FROM users WHERE user_id = ?",
+    85       665          0.1      0.0      0.0          (user_id,),
+    86                                               )
+    87       665          0.1      0.0      0.0      if user is None:
+    88                                                   _reject("Account no longer exists", 401, service)
+    89       665          0.2      0.0      0.1      if user["account_status"] != "Active":
+    90                                                   _reject(f"Account is {user['account_status'].lower()}", 403, service, user_id)
+    91                                           
+    92       665          2.0      0.0      0.6      g.current_user = user
+    93       665          1.4      0.0      0.4      g.token_claims = claims
+    94       665          0.1      0.0      0.0      return user
+
+Total time: 0.002697 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/audit.py
+Function: log_event at line 18
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    18                                           def log_event(user_id, action, description, severity="Information", service="unknown", conn=None):
+    19                                               """Record a security event, optionally inside a caller's transaction.
+    20                                           
+    21                                               :param user_id: ID of the user who did it, or ``None`` if unknown.
+    22                                               :param action: short name, for example ``"Failed login"``.
+    23                                               :param description: what happened.
+    24                                               :param severity: Information, Warning, Error or Critical.
+    25                                               :param service: name of the service writing the log.
+    26                                               :param conn: shared transaction; failures propagate so its changes roll back.
+    27                                                   Standalone logging remains best effort and never raises.
+    28                                               """
+    29       200          0.0      0.0      1.6      if severity not in SEVERITIES:
+    30                                                   severity = "Information"
+    31       200          0.0      0.0      1.0      try:
+    32       400          2.1      0.0     77.4          execute(
+    33       200          0.0      0.0      0.6              "INSERT INTO logs (user_id, action, description, severity_level, "
+    34                                                       "related_service) VALUES (?, ?, ?, ?, ?)",
+    35       200          0.5      0.0     19.4              (user_id, _clean(action), _clean(description), severity, _clean(service)), conn,
+    36                                                   )
+    37                                               except Exception:
+    38                                                   if conn is not None:
+    39                                                       raise
+    40                                                   logger.exception("Could not write audit log entry")
+
+Total time: 0.004274 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/models.py
+Function: Asset.__init__ at line 45
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    45                                               def __init__(self, asset_name, asset_type, ip_address, department, owner_id,
+    46                                                            criticality_level, operating_system=None, location=None,
+    47                                                            status="Active"):
+    48       200          0.3      0.0      7.7          self.asset_name = clean_text(asset_name, "asset_name", max_length=100)
+    49       200          0.3      0.0      6.7          self.asset_type = choice(asset_type, "asset_type", ASSET_TYPES)
+    50       200          2.8      0.0     66.5          self.ip_address = validate_ip(ip_address)
+    51       200          0.1      0.0      2.1          self.operating_system = clean_text(operating_system, "operating_system",
+    52       100          0.0      0.0      0.4                                             max_length=100, required=False)
+    53       100          0.1      0.0      2.8          self.department = clean_text(department, "department", max_length=100)
+    54       100          0.2      0.0      5.3          self.owner_id = check_owner_id(owner_id)
+    55       200          0.1      0.0      2.0          self.location = clean_text(location, "location", max_length=100,
+    56       100          0.0      0.0      0.3                                     required=False)
+    57       200          0.2      0.0      3.8          self.criticality_level = choice(criticality_level, "criticality_level",
+    58       100          0.0      0.0      0.3                                          CRITICALITY_LEVELS)
+    59       100          0.1      0.0      2.1          self.status = choice(status, "status", ASSET_STATUSES)
+

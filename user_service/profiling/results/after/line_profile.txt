@@ -1,0 +1,218 @@
+Timer unit: 0.001 s
+
+Total time: 0.013749 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/app.py
+Function: register at line 85
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    85                                           @app.post("/users/register/AdamYahya")
+    86                                           @rate_limit.rate_limited("register", SERVICE)
+    87                                           def register():
+    88                                               """Create a new user account
+    89                                           
+    90                                               Implemented by: Adam Yahya
+    91                                               """
+    92        30          1.1      0.0      7.8      data = get_json_body()
+    93        60          0.1      0.0      1.0      check_fields(
+    94        30          0.0      0.0      0.0          data,
+    95        30          0.0      0.0      0.1          required=["full_name", "username", "email", "password", "department"],
+    96        30          0.0      0.0      0.0          allowed=["role"],
+    97                                               )
+    98        60          0.4      0.0      3.2      user = User(
+    99        30          0.0      0.0      0.1          data["full_name"], data["username"], data["email"],
+   100        30          0.0      0.0      0.0          data["password"], data["department"], data.get("role", config.ROLE_USER),
+   101                                               )
+   102                                           
+   103                                               # Cheap checks first: the password is only hashed by insert_user, once the
+   104                                               # request is known to succeed (Sprint II optimization 1).
+   105        30         12.0      0.4     87.4      if repository.username_exists(user.username):
+   106        30          0.0      0.0      0.3          raise ApiError("Username already exists", 409)
+   107                                               if repository.email_exists(user.email):
+   108                                                   raise ApiError("Email is already registered", 409)
+   109                                           
+   110                                               admin_id = check_can_assign_role(user.role)
+   111                                           
+   112                                               try:
+   113                                                   new_id = repository.insert_user(user)
+   114                                               except sqlite3.IntegrityError:
+   115                                                   raise ApiError("Username or email already exists", 409)
+   116                                           
+   117                                               log_event(admin_id or new_id, "User created",
+   118                                                         f"Account '{user.username}' created with role {user.role}",
+   119                                                         "Information", SERVICE)
+   120                                               return success_response("User registered successfully",
+   121                                                                       repository.get_by_id(new_id), 201)
+
+Total time: 0.859231 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/app.py
+Function: login at line 124
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   124                                           @app.post("/users/login/AdamYahya")
+   125                                           @rate_limit.rate_limited("login", SERVICE)
+   126                                           def login():
+   127                                               """Log in with a username or email and a password.
+   128                                           
+   129                                               Accounts without MFA receive a token straight away. Accounts with MFA
+   130                                               enabled receive a short-lived ``mfa_token`` instead and must finish at
+   131                                               ``POST /users/login/mfa/AdamYahya``.
+   132                                           
+   133                                               Implemented by: Adam Yahya
+   134                                               """
+   135        20          1.1      0.1      0.1      data = get_json_body()
+   136        20          0.1      0.0      0.0      check_fields(data, required=["password"], allowed=["username", "email"])
+   137                                           
+   138        20          0.0      0.0      0.0      identifier = data.get("username") or data.get("email")
+   139        20          0.0      0.0      0.0      if identifier is None:
+   140                                                   raise ValidationError("Provide a username or an email")
+   141        20          0.0      0.0      0.0      identifier = clean_text(identifier, "username or email", max_length=254)
+   142                                           
+   143        20          0.0      0.0      0.0      password = data["password"]
+   144        20          0.0      0.0      0.0      if not isinstance(password, str):
+   145                                                   raise ValidationError("password must be text")
+   146                                           
+   147        20          8.6      0.4      1.0      user = repository.find_for_login(identifier)
+   148                                           
+   149        20        797.2     39.9     92.8      if not _check_password(user, password):
+   150                                                   user_id = user["user_id"] if user else None
+   151                                                   log_event(user_id, "Failed login", f"Failed login attempt for '{identifier}'",
+   152                                                             "Warning", SERVICE)
+   153                                                   raise ApiError("Invalid username or password", 401)
+   154                                           
+   155        20          0.0      0.0      0.0      if user["account_status"] != "Active":
+   156                                                   log_event(user["user_id"], "Failed login",
+   157                                                             f"Login refused, account is {user['account_status']}",
+   158                                                             "Warning", SERVICE)
+   159                                                   raise ApiError(f"Account is {user['account_status'].lower()}", 403)
+   160                                           
+   161        20         12.9      0.6      1.5      enrollment = mfa_repository.get_mfa(user["user_id"])
+   162        20          0.0      0.0      0.0      if enrollment is not None and enrollment["status"] == "Enabled":
+   163                                                   return _start_mfa_challenge(user, enrollment)
+   164                                           
+   165        20         13.2      0.7      1.5      repository.update_last_login(user["user_id"])
+   166        40         14.0      0.4      1.6      log_event(user["user_id"], "Successful login", f"'{user['username']}' logged in",
+   167        20          0.0      0.0      0.0                "Information", SERVICE)
+   168        40          1.1      0.0      0.1      return success_response("Login successful", {
+   169        20          1.9      0.1      0.2          "token": create_token(user, {"mfa": False, "amr": ["pwd"]}),
+   170        20          0.0      0.0      0.0          "token_type": "Bearer",
+   171        20          0.0      0.0      0.0          "mfa_enabled": False,
+   172        20          9.0      0.4      1.0          "user": repository.get_by_id(user["user_id"]),
+   173                                               })
+
+Total time: 0.282948 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/app.py
+Function: get_user at line 523
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   523                                           @app.get("/users/<username>/AdamYahya")
+   524                                           def get_user(username):
+   525                                               """Return one user by username.
+   526                                           
+   527                                               Administrators and auditors may view anyone. A Regular User may only view
+   528                                               their own record. Analysts have no user management access.
+   529                                           
+   530                                               Implemented by: Adam Yahya
+   531                                               """
+   532       300        140.0      0.5     49.5      caller = authenticate(SERVICE)
+   533       300          0.1      0.0      0.0      if caller["role"] == config.ROLE_ANALYST:
+   534                                                   deny(caller, "User does not have permission to perform this operation", SERVICE)
+   535                                           
+   536       300        133.7      0.4     47.3      user = repository.get_by_username(username)
+   537       300          0.1      0.0      0.0      if caller["role"] == config.ROLE_USER and (
+   538                                                   user is None or user["user_id"] != caller["user_id"]
+   539                                               ):
+   540                                                   # Same answer whether the user exists or not, so names cannot be probed.
+   541                                                   deny(caller, "You can only view your own user information", SERVICE)
+   542       300          0.0      0.0      0.0      if user is None:
+   543                                                   raise ApiError("User not found", 404)
+   544       300          9.0      0.0      3.2      return success_response("User retrieved successfully", user)
+
+Total time: 0.184542 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/auth.py
+Function: roles_required.<locals>.decorator.<locals>.wrapper at line 117
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   117                                                   @wraps(view)
+   118                                                   def wrapper(*args, **kwargs):
+   119         5          3.4      0.7      1.9              user = authenticate(service)
+   120         5          0.0      0.0      0.0              if user["role"] not in roles:
+   121                                                           deny(user, "User does not have permission to perform this operation",
+   122                                                                service)
+   123         5        181.1     36.2     98.1              return view(*args, **kwargs)
+
+Total time: 0.133536 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/repository.py
+Function: get_by_username at line 47
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    47                                           def get_by_username(username):
+    48       600        133.4      0.2     99.9      return fetch_one(
+    49       300          0.1      0.0      0.1          f"SELECT {PUBLIC_COLUMNS} FROM users WHERE username = ? COLLATE NOCASE",
+    50       300          0.0      0.0      0.0          (username,),
+    51                                               )
+
+Total time: 0.012001 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/repository.py
+Function: username_exists at line 9
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+     9                                           def username_exists(username):
+    10        60         12.0      0.2    100.0      row = fetch_one(
+    11        30          0.0      0.0      0.0          "SELECT user_id FROM users WHERE username = ? COLLATE NOCASE", (username,)
+    12                                               )
+    13        30          0.0      0.0      0.0      return row is not None
+
+Total time: 0.00856 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/repository.py
+Function: find_for_login at line 35
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    35                                           def find_for_login(identifier):
+    36                                               """Find a user by username or email. This row includes password_hash."""
+    37        40          8.6      0.2     99.9      return fetch_one(
+    38        20          0.0      0.0      0.0          "SELECT * FROM users WHERE username = ? COLLATE NOCASE OR email = ?",
+    39        20          0.0      0.0      0.0          (identifier, identifier.lower()),
+    40                                               )
+
+Total time: 0.106591 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/repository.py
+Function: get_all at line 54
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    54                                           def get_all():
+    55                                               """Every user, built in one pass over the cursor.
+    56                                           
+    57                                               Rows are read as plain tuples and turned into dictionaries directly, so
+    58                                               no intermediate list of sqlite3.Row objects is kept in memory (Sprint II
+    59                                               optimization 3).
+    60                                               """
+    61        10          1.7      0.2      1.6      with get_connection() as conn:
+    62         5          0.0      0.0      0.0          conn.row_factory = None
+    63         5          1.5      0.3      1.4          cursor = conn.execute(f"SELECT {PUBLIC_COLUMNS} FROM users ORDER BY user_id")
+    64         5          0.0      0.0      0.0          columns = [column[0] for column in cursor.description]
+    65         5        103.4     20.7     97.0          return [dict(zip(columns, row)) for row in cursor]
+
+Total time: 0.000392 s
+File: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/user_service/models.py
+Function: User.__init__ at line 27
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    27                                               def __init__(self, full_name, username, email, password, department,
+    28                                                            role=config.ROLE_USER):
+    29        30          0.0      0.0     12.0          self.full_name = clean_text(full_name, "full_name", max_length=100)
+    30        30          0.1      0.0     14.8          self.username = validate_username(username)
+    31        30          0.1      0.0     17.9          self.email = validate_email(email)
+    32        30          0.1      0.0     34.7          self._plain_password = validate_password(password)
+    33        30          0.0      0.0      1.0          self._password_hash = None
+    34        30          0.0      0.0      8.2          self.department = clean_text(department, "department", max_length=100)
+    35        30          0.0      0.0     11.5          self.role = choice(role, "role", config.ALL_ROLES)
+

@@ -10,19 +10,22 @@ from common.db import fetch_one
 from common.errors import ApiError
 
 
-def create_token(user):
+def create_token(user, claims=None):
     """Create a signed token for a user who just logged in.
 
     :param user: dictionary with ``user_id`` and ``role``.
+    :param claims: optional extra claims, for example how the user
+        authenticated (``{"mfa": True, "amr": ["pwd", "otp"]}``).
     :return: the encoded JWT as text.
     """
     now = datetime.now(timezone.utc)
-    payload = {
+    payload = dict(claims or {})
+    payload.update({
         "sub": str(user["user_id"]),   # JWT subject must be text
         "role": user["role"],          # informational only, never trusted
         "iat": now,
         "exp": now + timedelta(minutes=config.TOKEN_LIFETIME_MINUTES),
-    }
+    })
     return jwt.encode(payload, config.SECRET_KEY, algorithm="HS256")
 
 
@@ -48,14 +51,19 @@ def _get_token(service):
     return parts[1]
 
 
-def _get_user_id(token, service):
-    """Check the token signature and expiry, and return the user ID inside it."""
+def _get_claims(token, service):
+    """Check the token signature and expiry, and return its claims.
+
+    The user ID is taken from ``sub``. The claims are kept for the request in
+    ``g.token_claims`` so a service can check how the user authenticated.
+    """
     try:
         payload = jwt.decode(token, config.SECRET_KEY, algorithms=["HS256"])
-        return int(payload["sub"])
+        payload["user_id"] = int(payload["sub"])
+        return payload
     except jwt.ExpiredSignatureError:
         _reject("Token has expired, please log in again", 401, service)
-    except (jwt.InvalidTokenError, KeyError, ValueError):
+    except (jwt.InvalidTokenError, KeyError, ValueError, TypeError):
         _reject("Invalid authentication token", 401, service)
 
 
@@ -68,7 +76,8 @@ def authenticate(service):
         the account is not Active.
     """
     token = _get_token(service)
-    user_id = _get_user_id(token, service)
+    claims = _get_claims(token, service)
+    user_id = claims["user_id"]
 
     user = fetch_one(
         "SELECT user_id, username, full_name, email, department, role, account_status "
@@ -81,6 +90,7 @@ def authenticate(service):
         _reject(f"Account is {user['account_status'].lower()}", 403, service, user_id)
 
     g.current_user = user
+    g.token_claims = claims
     return user
 
 

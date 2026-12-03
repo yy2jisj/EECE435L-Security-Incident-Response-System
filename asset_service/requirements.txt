@@ -1,0 +1,4 @@
+# Runtime dependencies of Service 2 (Assets).
+Flask==3.1.3
+PyJWT==2.10.1
+python-dotenv==1.0.1

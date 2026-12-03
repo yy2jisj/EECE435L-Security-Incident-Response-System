@@ -1,0 +1,69 @@
+=== Top 25 by cumulative time ===
+         854348 function calls (848258 primitive calls) in 1.073 seconds
+
+   Ordered by: cumulative time
+   List reduced from 423 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.073    1.073 workload.py:181(run_all)
+      665    0.001    0.000    1.046    0.002 testing.py:204(open)
+      665    0.001    0.000    0.987    0.001 test.py:1062(open)
+      665    0.001    0.000    0.982    0.001 test.py:984(run_wsgi_app)
+      665    0.002    0.000    0.939    0.001 test.py:1230(run_wsgi_app)
+      665    0.001    0.000    0.931    0.001 app.py:1529(__call__)
+      665    0.001    0.000    0.931    0.001 app.py:1479(wsgi_app)
+      665    0.001    0.000    0.887    0.001 app.py:904(full_dispatch_request)
+      665    0.001    0.000    0.875    0.001 app.py:879(dispatch_request)
+      665    0.002    0.000    0.871    0.001 auth.py:117(wrapper)
+      365    0.000    0.000    0.666    0.002 test.py:1163(get)
+        1    0.001    0.001    0.466    0.466 workload.py:123(detail)
+     1365    0.003    0.000    0.417    0.000 db.py:35(fetch_one)
+     3660    0.386    0.000    0.386    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      665    0.002    0.000    0.317    0.000 auth.py:70(authenticate)
+     6450    0.001    0.000    0.264    0.000 {built-in method builtins.next}
+     2460    0.001    0.000    0.263    0.000 db.py:7(get_connection)
+      300    0.000    0.000    0.246    0.001 app.py:146(get_asset)
+      300    0.001    0.000    0.238    0.001 repository.py:50(get_detail)
+      200    0.000    0.000    0.231    0.001 test.py:1168(post)
+      665    0.034    0.000    0.220    0.000 db.py:22(fetch_all)
+     1230    0.001    0.000    0.183    0.000 contextlib.py:145(__exit__)
+     1230    0.156    0.000    0.156    0.000 {method 'close' of 'sqlite3.Connection' objects}
+        1    0.000    0.000    0.150    0.150 workload.py:158(update)
+      100    0.000    0.000    0.149    0.001 test.py:1173(put)
+
+
+
+=== Top 25 by own (total) time ===
+         854348 function calls (848258 primitive calls) in 1.073 seconds
+
+   Ordered by: internal time
+   List reduced from 423 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     3660    0.386    0.000    0.386    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+     1230    0.156    0.000    0.156    0.000 {method 'close' of 'sqlite3.Connection' objects}
+      665    0.084    0.000    0.084    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+     1230    0.073    0.000    0.079    0.000 {built-in method _sqlite3.connect}
+      965    0.037    0.000    0.037    0.000 encoder.py:207(iterencode)
+      665    0.034    0.000    0.220    0.000 db.py:22(fetch_all)
+     1230    0.025    0.000    0.025    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+     1635    0.022    0.000    0.022    0.000 decoder.py:351(raw_decode)
+   110889    0.008    0.000    0.010    0.000 {built-in method builtins.isinstance}
+      665    0.004    0.000    0.019    0.000 test.py:671(get_environ)
+     8645    0.004    0.000    0.006    0.000 parse.py:205(_hostinfo)
+     3990    0.004    0.000    0.007    0.000 urls.py:37(_unquote_partial)
+    11315    0.003    0.000    0.008    0.000 structures.py:22(iter_multi_items)
+22000/20670    0.003    0.000    0.005    0.000 {method 'encode' of 'str' objects}
+     5985    0.003    0.000    0.008    0.000 parse.py:164(hostname)
+     1330    0.003    0.000    0.008    0.000 request.py:125(__init__)
+     1330    0.003    0.000    0.025    0.000 urls.py:61(uri_to_iri)
+15930/14600    0.003    0.000    0.005    0.000 {method 'decode' of 'bytes' objects}
+     2660    0.003    0.000    0.014    0.000 headers.py:229(extend)
+      665    0.003    0.000    0.027    0.000 test.py:302(__init__)
+    30504    0.003    0.000    0.003    0.000 {method 'lower' of 'str' objects}
+    18351    0.003    0.000    0.003    0.000 {built-in method builtins.getattr}
+     1365    0.003    0.000    0.417    0.000 db.py:35(fetch_one)
+    30415    0.003    0.000    0.003    0.000 {method 'get' of 'dict' objects}
+     6740    0.002    0.000    0.006    0.000 local.py:310(__get__)
+
+

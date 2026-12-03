@@ -1,0 +1,8 @@
+# Build, test and profiling tools for Service 2 (Sprint II).
+-r requirements.txt
+pybuilder==0.13.24
+pytest==9.2.0
+coverage==7.17.3
+line_profiler==5.1.0
+memory_profiler==0.61.0
+psutil==7.2.2
