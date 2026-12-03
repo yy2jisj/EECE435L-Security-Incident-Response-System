@@ -138,7 +138,7 @@ object (keys now follow the column order). Tests:
 ## Coverage
 
 `make coverage` (or the PyBuilder build) runs the 221 tests under coverage.py
-with branch coverage (figures from the `make coverage` terminal report, and the HTML report in `screenshots/service1_sprint2/04-profiling/fig-24-coverage-html.png`):
+with branch coverage (figures from the `make coverage` terminal report, and the HTML report in `screenshots/service1_sprint2/fig-24-coverage-html.png`):
 
 | Module | Statements | Branches | Coverage |
 |---|---:|---:|---:|

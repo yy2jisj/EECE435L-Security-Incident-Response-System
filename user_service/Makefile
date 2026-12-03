@@ -20,7 +20,7 @@ export PYTHONPATH := $(PROJECT_ROOT)
 
 .DEFAULT_GOAL := help
 .PHONY: help venv install install-dev lint build test coverage profile init-db run \
-        package docker-build docker-run docker-logs docker-stop compose-up compose-ps \
+        package demo docker-build docker-run docker-logs docker-stop compose-up compose-ps \
         compose-down clean
 
 help:  ## List the targets
@@ -61,6 +61,9 @@ run: init-db  ## Run Service 1 locally (PORT, default 5001) with the Sprint II d
 package:  ## Build the sdist and wheel with PyBuilder (tests skipped)
 	"$(PYB)" clean publish -x run_unit_tests -x analyze
 	@ls -l target/dist/*/dist/
+
+demo:  ## Start the Postman demo servers (ports 5031, 5032 and 5011)
+	"$(PYTHON)" -m user_service.demo.servers
 
 docker-build:  ## Build the Docker image (build context = project root)
 	docker build -f Dockerfile -t $(IMAGE):$(TAG) "$(PROJECT_ROOT)"

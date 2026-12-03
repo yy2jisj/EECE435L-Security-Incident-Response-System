@@ -23,6 +23,7 @@ make test                 # pytest (temporary databases only)
 make coverage             # coverage.py report + target/coverage-html/
 make build                # PyBuilder: clean, flake8, pytest+coverage, sdist and wheel
 make run                  # local server on 5001 using database/service1_sprint2.db
+make demo                 # Postman demo servers on 5031, 5032 (rate limit) and 5011 (no database)
 make profile LABEL=after  # CPU, line, memory profiling and query plans
 make docker-build         # image service1-users:2.0.0
 make compose-up           # container on host port 8001, volume + network

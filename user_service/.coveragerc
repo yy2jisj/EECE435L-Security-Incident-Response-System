@@ -6,6 +6,7 @@ omit =
     */user_service/tests/*
     */user_service/build.py
     */user_service/profiling/*
+    */user_service/demo/*
 
 [report]
 show_missing = True
