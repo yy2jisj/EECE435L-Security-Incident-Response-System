@@ -1,0 +1,27 @@
+asset_by_id: SELECT asset_id FROM assets WHERE asset_id = ?
+    SEARCH assets USING INTEGER PRIMARY KEY (rowid=?)
+    average over 200 runs: 0.002 ms
+
+incidents_of_asset: SELECT incident_id FROM incidents WHERE asset_id = ?
+    SCAN incidents
+    average over 200 runs: 0.126 ms
+
+vulnerabilities_of_asset: SELECT vulnerability_id FROM vulnerabilities WHERE asset_id = ?
+    SCAN vulnerabilities USING COVERING INDEX sqlite_autoindex_vulnerabilities_1
+    average over 200 runs: 0.106 ms
+
+search_by_ip: SELECT asset_id FROM assets WHERE ip_address = ?
+    SCAN assets
+    average over 200 runs: 0.112 ms
+
+search_by_type_and_criticality: SELECT asset_id FROM assets WHERE asset_type = ? AND criticality_level = ?
+    SCAN assets
+    average over 200 runs: 0.199 ms
+
+search_by_name_text: SELECT asset_id FROM assets WHERE asset_name LIKE ?
+    SCAN assets
+    average over 200 runs: 0.242 ms
+
+search_by_department_text: SELECT asset_id FROM assets WHERE department LIKE ?
+    SCAN assets
+    average over 200 runs: 0.267 ms

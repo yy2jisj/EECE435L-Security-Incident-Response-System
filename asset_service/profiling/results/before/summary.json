@@ -1,0 +1,33 @@
+{
+  "memory": {
+    "rss_increase_mib": 7.41,
+    "traced_peak_mib": 7.9
+  },
+  "timing": {
+    "detail": {
+      "total_s": 0.6429,
+      "per_request_ms": 2.143
+    },
+    "search": {
+      "total_s": 0.1148,
+      "per_request_ms": 1.914
+    },
+    "create": {
+      "total_s": 0.2711,
+      "per_request_ms": 2.711
+    },
+    "update": {
+      "total_s": 0.2573,
+      "per_request_ms": 2.573
+    },
+    "reject": {
+      "total_s": 0.0544,
+      "per_request_ms": 0.544
+    },
+    "list": {
+      "total_s": 0.1107,
+      "per_request_ms": 22.143
+    }
+  },
+  "cprofile_total_s": 1.6459
+}

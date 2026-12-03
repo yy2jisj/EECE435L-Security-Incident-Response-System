@@ -1,0 +1,38 @@
+# Docker Compose for Service 2 - Assets (Sprint II)
+# Implemented by: Adam Yahya
+#
+# From asset_service/:   docker compose --env-file .env.service2 up -d --build
+# Secrets come from .env.service2 (git-ignored); see .env.service2.example.
+#
+# One container:
+#   assets  - Service 2 (gunicorn, 2 workers), host port 8002 -> container 5002
+name: service2
+
+services:
+  assets:
+    build:
+      context: ..
+      dockerfile: asset_service/Dockerfile
+    image: service2-assets:2.0.0
+    container_name: service2-assets
+    env_file: .env.service2
+    environment:
+      DB_PATH: /data/security_incident.db
+    ports:
+      - "${SERVICE2_HOST_PORT:-8002}:5002"     # host 8002 -> container 5002
+    volumes:
+      - assets-data:/data
+    networks:
+      - security-net
+    restart: unless-stopped
+
+# The network is shared with Service 1's Compose project so the containers can reach
+# each other by name. `make compose-up` creates it when it does not exist yet.
+networks:
+  security-net:
+    name: security-incident-net
+    external: true
+
+volumes:
+  assets-data:
+    name: service2-assets-data

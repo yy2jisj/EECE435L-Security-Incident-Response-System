@@ -47,7 +47,8 @@ def set_properties(project):
     project.set_property("flake8_break_build", True)
     project.set_property("flake8_include_test_sources", False)
     # Service 8/9 migration scripts belong to a teammate and are not linted here.
-    project.set_property("flake8_exclude_patterns", "migrate_*.py")
+    # common/config.py and database/init_db.py are Sprint 1 files, shared and not edited in Sprint II.
+    project.set_property("flake8_exclude_patterns", "migrate_*.py,config.py,init_db.py")
     project.set_property("flake8_verbose_output", True)
 
     project.include_file("database", "schema.sql")

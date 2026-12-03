@@ -21,3 +21,8 @@ user_service/.pybuilder/
 .pytest_cache/
 .coverage
 user_service/.env.service1
+
+# Sprint II - Service 2 build, test and container files
+asset_service/target/
+asset_service/.pybuilder/
+asset_service/.env.service2
