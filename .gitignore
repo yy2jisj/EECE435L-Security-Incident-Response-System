@@ -26,3 +26,8 @@ user_service/.env.service1
 asset_service/target/
 asset_service/.pybuilder/
 asset_service/.env.service2
+
+# Sprint II - Service 7 build, test and container files
+vulnerability_service/target/
+vulnerability_service/.pybuilder/
+vulnerability_service/.env.service7
