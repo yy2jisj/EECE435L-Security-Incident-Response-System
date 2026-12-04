@@ -65,9 +65,30 @@ class PostmanCollectionTests(ApiTestCase):
                         for key in ("incident_id", "notification_id", "playbook_id", "action_id"):
                             if key in data:
                                 variables[key] = data[key]
+            # The original folders describe the Sprint I business routes.
+            sprint_two_paths = {
+                incidents_app: {
+                    "/Youssef-Al-Hajj-Youness/incidents/health/live",
+                    "/Youssef-Al-Hajj-Youness/incidents/health/ready",
+                },
+                playbooks_app: {"/Youssef-Al-Hajj-Youness/playbooks/recommendations/<item_id>"},
+            }
             implemented = {(method, rule.endpoint) for rule in application.url_map.iter_rules()
-                           if rule.endpoint != "static" for method in rule.methods - {"HEAD", "OPTIONS"}}
+                           if rule.endpoint != "static"
+                           and rule.rule not in sprint_two_paths.get(application, ())
+                           for method in rule.methods - {"HEAD", "OPTIONS"}}
             self.assertEqual(seen, implemented)
+
+    def test_s9_recommendation_is_registered_in_its_sprint_two_folder(self):
+        collection = json.loads(COLLECTION.read_text(encoding="utf-8"))
+        chapter = next(item for item in collection["item"] if item["name"] == "Sprint II - S9 Security Playbooks")
+        folder = next(item for item in chapter["item"] if item["name"] == "02 S9 Response Recommendations")
+        demo = next(item["request"] for item in folder["item"]
+                    if item["name"] == "Rank matching playbooks with reasons")
+        url = demo["url"].replace("{{s9_base_url}}", "http://localhost").replace("{{s9_primary_id}}", "7")
+        endpoint, parameters = playbooks_app.url_map.bind("localhost").match(urlsplit(url).path,
+                                                                            method=demo["method"])
+        self.assertEqual((endpoint, parameters), ("recommend_playbooks", {"item_id": "7"}))
 
     def test_notification_legacy_routes_are_not_registered(self):
         rules = [rule.rule for rule in notifications_app.url_map.iter_rules() if rule.endpoint != "static"]

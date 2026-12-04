@@ -1,0 +1,1130 @@
+{
+  "info": {
+    "name": "Leen Abdallah Sprint II",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a disposable database. Supply adminToken and regularToken as private environment variables. Start the loopback fault fixtures before running the HTTP error demonstrations."
+  },
+  "variable": [
+    {
+      "key": "threatBase",
+      "value": "http://127.0.0.1:5004"
+    },
+    {
+      "key": "logBase",
+      "value": "http://127.0.0.1:5005"
+    },
+    {
+      "key": "reportBase",
+      "value": "http://127.0.0.1:5006"
+    },
+    {
+      "key": "fault500",
+      "value": "http://127.0.0.1:24720"
+    },
+    {
+      "key": "fault503",
+      "value": "http://127.0.0.1:24721"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "regularToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "S4 Threat Intelligence",
+      "item": [
+        {
+          "name": "Reject invalid input",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats/0",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats",
+                "0"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Require a bearer token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deny the regular user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{regularToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing resource",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats/9223372036854775807",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats",
+                "9223372036854775807"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Internal database schema failure",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fault500}}/leen-abdallah/threats",
+              "host": [
+                "{{fault500}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Temporary database outage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fault503}}/leen-abdallah/threats",
+              "host": [
+                "{{fault503}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo indicator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"threat_type\": \"Other\",\n  \"threat_value\": \"Sprint demo {{$guid}}\",\n  \"description\": \"Fixture for cache tests\",\n  \"severity_level\": \"Low\",\n  \"source\": \"Sprint II\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                  "pm.collectionVariables.set(\"demoThreat\", result.data.threat_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read new catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                  "pm.test(\"Catalogue MISS\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat catalogue read",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                  "pm.test(\"Catalogue HIT\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update the demo indicator",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats/{{demoThreat}}",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats",
+                "{{demoThreat}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"severity_level\": \"High\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read after update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                  "pm.test(\"Revision invalidated\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));",
+                  "pm.test(\"New severity visible\", () => pm.expect(result.data.find(t => t.threat_id === Number(pm.collectionVariables.get(\"demoThreat\"))).severity_level).to.eql(\"High\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete demo indicator",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{threatBase}}/leen-abdallah/threats/{{demoThreat}}",
+              "host": [
+                "{{threatBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "threats",
+                "{{demoThreat}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "S5 Audit Logs",
+      "item": [
+        {
+          "name": "Reject invalid input",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logBase}}/leen-abdallah/logs/0",
+              "host": [
+                "{{logBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs",
+                "0"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Require a bearer token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logBase}}/leen-abdallah/logs",
+              "host": [
+                "{{logBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deny the regular user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logBase}}/leen-abdallah/logs",
+              "host": [
+                "{{logBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{regularToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing resource",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logBase}}/leen-abdallah/logs/9223372036854775807",
+              "host": [
+                "{{logBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs",
+                "9223372036854775807"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Internal database schema failure",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fault500}}/leen-abdallah/logs",
+              "host": [
+                "{{fault500}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));",
+                  "pm.test(\"Diagnostic reference\", () => pm.expect(pm.response.headers.get(\"X-Event-ID\")).to.match(/^[0-9a-f]{32}$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Temporary database outage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fault503}}/leen-abdallah/logs",
+              "host": [
+                "{{fault503}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search audit records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logBase}}/leen-abdallah/logs/search?related_service=threats",
+              "host": [
+                "{{logBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "logs",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "related_service",
+                  "value": "threats"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                  "pm.test(\"Audit list\", () => pm.expect(result.data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "S6 Security Reports",
+      "item": [
+        {
+          "name": "Reject invalid input",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportBase}}/leen-abdallah/reports/analytics/incidents?days=0",
+              "host": [
+                "{{reportBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "analytics",
+                "incidents"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "0"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Require a bearer token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportBase}}/leen-abdallah/reports/analytics/incidents",
+              "host": [
+                "{{reportBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "analytics",
+                "incidents"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deny the regular user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportBase}}/leen-abdallah/reports/analytics/incidents",
+              "host": [
+                "{{reportBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "analytics",
+                "incidents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{regularToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing resource",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportBase}}/leen-abdallah/reports/absent/report",
+              "host": [
+                "{{reportBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "absent",
+                "report"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Internal database schema failure",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fault500}}/leen-abdallah/reports/analytics/incidents",
+              "host": [
+                "{{fault500}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "analytics",
+                "incidents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Temporary database outage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fault503}}/leen-abdallah/reports/analytics/incidents",
+              "host": [
+                "{{fault503}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "analytics",
+                "incidents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"error\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seven days of incident openings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportBase}}/leen-abdallah/reports/analytics/incidents?days=7",
+              "host": [
+                "{{reportBase}}"
+              ],
+              "path": [
+                "leen-abdallah",
+                "reports",
+                "analytics",
+                "incidents"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"JSON response envelope\", () => pm.expect(result.status).to.eql(\"success\"));",
+                  "pm.test(\"Seven daily buckets\", () => pm.expect(result.data.daily.length).to.eql(7));",
+                  "pm.test(\"Totals reconcile\", () => pm.expect(result.data.daily.reduce((sum, d) => sum + d.incidents, 0)).to.eql(result.data.total_incidents));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

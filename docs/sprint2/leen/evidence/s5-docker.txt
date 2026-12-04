@@ -1,0 +1,11 @@
+leen-s2-check-logs  Built
+Container leen-s2-check-logs-1  Started
+Container leen-s2-check-logs-1  Healthy
+Container leen-s2-check-logs-1  Healthy
+Container leen-s2-check-logs-1  Stopped
+Container leen-s2-check-logs-1  Started
+Container leen-s2-check-logs-1  Healthy
+Container leen-s2-check-logs-1  Healthy
+logs leen-s2-check-logs Up 11 seconds (healthy) 127.0.0.1:24605->5005/tcp
+logs-1     | INFO:waitress:Serving on http://0.0.0.0:5005
+logs-1     | INFO:waitress:Serving on http://0.0.0.0:5005

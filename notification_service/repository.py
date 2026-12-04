@@ -42,11 +42,19 @@ def get_for_user(user_id):
                      "ORDER BY notification_id", (user_id,))
 
 
-def mark_read(notification_id):
-    """Keep the first read time on repeated requests and preserve created_at."""
-    execute("UPDATE notifications SET is_read = 1, "
-            "read_date = COALESCE(read_date, datetime('now')) WHERE notification_id = ?",
-            (notification_id,))
+def mark_read(notification_id, recipient_id=None):
+    """Atomically mark and return a notification within the caller's allowed scope."""
+    predicate = "notification_id = ?"
+    parameters = (notification_id,)
+    if recipient_id is not None:
+        predicate += " AND user_id = ?"
+        parameters += (recipient_id,)
+    return fetch_one(
+        "UPDATE notifications SET is_read = 1, "
+        "read_date = COALESCE(read_date, datetime('now')) "
+        f"WHERE {predicate} RETURNING {PUBLIC_COLUMNS}",
+        parameters,
+    )
 
 
 def search(filters):

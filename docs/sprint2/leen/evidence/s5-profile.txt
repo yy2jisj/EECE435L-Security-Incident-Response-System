@@ -1,0 +1,115 @@
+cd .. && python -m tools.profile_services log
+Plan: SCAN logs
+log before | Python 3.13.12 | Darwin arm64 | SQLite 3.51.3
+calendar-day search, 40 matches among 40000 logs
+Median request or function time (15 trials): 4.210 ms
+         35 function calls in 0.004 seconds
+
+   Ordered by: cumulative time
+   List reduced from 23 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.004    0.004 profile_services.py:55(search)
+        1    0.000    0.000    0.004    0.004 repository.py:41(search)
+        1    0.000    0.000    0.004    0.004 db.py:22(fetch_all)
+        1    0.003    0.003    0.003    0.003 {method 'fetchall' of 'sqlite3.Cursor' objects}
+        2    0.001    0.000    0.001    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+        2    0.000    0.000    0.000    0.000 {built-in method builtins.next}
+        2    0.000    0.000    0.000    0.000 db.py:7(get_connection)
+        1    0.000    0.000    0.000    0.000 contextlib.py:145(__exit__)
+
+
+Timer unit: 1e-09 s
+
+Total time: 0.00456 s
+File: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/log_service/repository.py
+Function: search at line 41
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    41                                           def search(filters):
+    42                                               """Find logs matching every filter that was given.
+    43
+    44                                               User, date and severity must match exactly (the date is compared with the
+    45                                               day part of the timestamp). Action and related service match part of the text.
+    46                                               """
+    47         1       1000.0   1000.0      0.0      query = SELECT_LOG + " WHERE 1 = 1"
+    48         1          0.0      0.0      0.0      params = []
+    49
+    50         1       1000.0   1000.0      0.0      if "user_id" in filters:
+    51                                                   query += " AND user_id = ?"
+    52                                                   params.append(filters["user_id"])
+    53         1          0.0      0.0      0.0      if "date" in filters:
+    54         1       1000.0   1000.0      0.0          query += " AND date(timestamp) = ?"
+    55         1          0.0      0.0      0.0          params.append(filters["date"])
+    56         1          0.0      0.0      0.0      if "severity_level" in filters:
+    57                                                   query += " AND severity_level = ?"
+    58                                                   params.append(filters["severity_level"])
+    59         1          0.0      0.0      0.0      if "action" in filters:
+    60                                                   query += " AND action LIKE ? ESCAPE '\\'"
+    61                                                   params.append(_like(filters["action"]))
+    62         1          0.0      0.0      0.0      if "related_service" in filters:
+    63                                                   query += " AND related_service LIKE ? ESCAPE '\\'"
+    64                                                   params.append(_like(filters["related_service"]))
+    65
+    66         1          0.0      0.0      0.0      query += " ORDER BY log_id"
+    67         1    4557000.0 4.56e+06     99.9      return fetch_all(query, tuple(params))
+
+Sampled process RSS: peak 49.44 MiB; range 3.48 MiB
+Plan: SEARCH logs USING INDEX logs_by_calendar_day (<expr>=?)
+log after | Python 3.13.12 | Darwin arm64 | SQLite 3.51.3
+calendar-day search, 40 matches among 40000 logs
+Median request or function time (15 trials): 0.981 ms
+         35 function calls in 0.001 seconds
+
+   Ordered by: cumulative time
+   List reduced from 23 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.001    0.001 profile_services.py:55(search)
+        1    0.000    0.000    0.001    0.001 repository.py:41(search)
+        1    0.000    0.000    0.001    0.001 db.py:22(fetch_all)
+        2    0.000    0.000    0.000    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+        2    0.000    0.000    0.000    0.000 {built-in method builtins.next}
+        2    0.000    0.000    0.000    0.000 db.py:7(get_connection)
+        1    0.000    0.000    0.000    0.000 contextlib.py:145(__exit__)
+        1    0.000    0.000    0.000    0.000 {method 'close' of 'sqlite3.Connection' objects}
+
+
+Timer unit: 1e-09 s
+
+Total time: 0.00103 s
+File: /Users/leenabdallah/Desktop/uni/Fall26-27/EECE435L/EECE435L-Security-Incident-Response-System/log_service/repository.py
+Function: search at line 41
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    41                                           def search(filters):
+    42                                               """Find logs matching every filter that was given.
+    43
+    44                                               User, date and severity must match exactly (the date is compared with the
+    45                                               day part of the timestamp). Action and related service match part of the text.
+    46                                               """
+    47         1       1000.0   1000.0      0.1      query = SELECT_LOG + " WHERE 1 = 1"
+    48         1          0.0      0.0      0.0      params = []
+    49
+    50         1          0.0      0.0      0.0      if "user_id" in filters:
+    51                                                   query += " AND user_id = ?"
+    52                                                   params.append(filters["user_id"])
+    53         1          0.0      0.0      0.0      if "date" in filters:
+    54         1       1000.0   1000.0      0.1          query += " AND date(timestamp) = ?"
+    55         1          0.0      0.0      0.0          params.append(filters["date"])
+    56         1          0.0      0.0      0.0      if "severity_level" in filters:
+    57                                                   query += " AND severity_level = ?"
+    58                                                   params.append(filters["severity_level"])
+    59         1          0.0      0.0      0.0      if "action" in filters:
+    60                                                   query += " AND action LIKE ? ESCAPE '\\'"
+    61                                                   params.append(_like(filters["action"]))
+    62         1          0.0      0.0      0.0      if "related_service" in filters:
+    63                                                   query += " AND related_service LIKE ? ESCAPE '\\'"
+    64                                                   params.append(_like(filters["related_service"]))
+    65
+    66         1       1000.0   1000.0      0.1      query += " ORDER BY log_id"
+    67         1    1027000.0 1.03e+06     99.7      return fetch_all(query, tuple(params))
+
+Sampled process RSS: peak 45.84 MiB; range 0.14 MiB

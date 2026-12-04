@@ -1,0 +1,39 @@
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "04 S9 Database Outage" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 04 S9 Database Outage
+Sub-folder Database unavailable
+
+  GET http://127.0.0.1:54484/Youssef-Al-Hajj-Youness/playbooks [503 SERVICE UNAVAILABLE, 248 B, 23 ms]
+  Pass  HTTP 503
+  Pass  Standard response envelope
+  Pass  Safe error body
+  -
+  | '{"request":"GET http://127.0.0.1:54484/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":503,"cache_
+  | control":null,"response":{"message":"Playbook data sto
+  | re is unavailable","status":"error"}}'
+  -
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  0 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                  3 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 127 ms                                        |
+---------------------------------------------------------------------
+| total data received: 66 B (approx)                                |
+---------------------------------------------------------------------
+| average response time: 23 ms [min: 23 ms, max: 23 ms, s.d.: 0 us] |
+---------------------------------------------------------------------

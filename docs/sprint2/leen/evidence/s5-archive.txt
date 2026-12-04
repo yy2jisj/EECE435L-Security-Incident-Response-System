@@ -1,0 +1,22 @@
+eece435l-log-service-2.0.0.zip
+common/__init__.py
+common/audit.py
+common/auth.py
+common/config.py
+common/db.py
+common/errors.py
+common/service_client.py
+common/validators.py
+database/__init__.py
+database/init_db.py
+database/migrate_notifications.py
+database/migrate_playbooks.py
+database/schema.sql
+log_service/__init__.py
+log_service/app.py
+log_service/models.py
+log_service/repository.py
+log_service/requirements-container.txt
+log_service/tracking.py
+requirements.txt
+Packaged route 401 error

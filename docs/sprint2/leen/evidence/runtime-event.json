@@ -1,0 +1,47 @@
+{
+  "event_id": "545af8f2333b4a578c7b24095f2975d3",
+  "timestamp": "2026-11-30T19:52:50.380957+00:00",
+  "platform": "python",
+  "level": "error",
+  "environment": "sprint2-demo",
+  "tags": {
+    "service": "logs",
+    "endpoint": "get_all_logs"
+  },
+  "exception": {
+    "values": [
+      {
+        "type": "OperationalError",
+        "stacktrace": {
+          "frames": [
+            {
+              "filename": "app.py",
+              "function": "full_dispatch_request",
+              "lineno": 917
+            },
+            {
+              "filename": "app.py",
+              "function": "dispatch_request",
+              "lineno": 902
+            },
+            {
+              "filename": "auth.py",
+              "function": "wrapper",
+              "lineno": 109
+            },
+            {
+              "filename": "auth.py",
+              "function": "authenticate",
+              "lineno": 73
+            },
+            {
+              "filename": "db.py",
+              "function": "fetch_one",
+              "lineno": 46
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

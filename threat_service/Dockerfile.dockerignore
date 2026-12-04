@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!common/
+common/**
+!common/*.py
+common/build.py
+!database/
+database/**
+!database/*.py
+database/build.py
+!threat_service/
+threat_service/**
+!threat_service/*.py
+threat_service/build.py
+!database/schema.sql
+!threat_service/requirements-container.txt

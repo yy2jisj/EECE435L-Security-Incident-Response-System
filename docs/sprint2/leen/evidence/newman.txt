@@ -1,0 +1,164 @@
+newman
+
+Leen Abdallah Sprint II
+
+❏ S4 Threat Intelligence
+↳ Reject invalid input
+  GET http://127.0.0.1:24604/leen-abdallah/threats/0 [400 BAD REQUEST, 208B, 28ms]
+  ✓  HTTP 400
+  ✓  JSON response envelope
+
+↳ Require a bearer token
+  GET http://127.0.0.1:24604/leen-abdallah/threats [401 UNAUTHORIZED, 229B, 9ms]
+  ✓  HTTP 401
+  ✓  JSON response envelope
+
+↳ Deny the regular user
+  GET http://127.0.0.1:24604/leen-abdallah/threats [403 FORBIDDEN, 220B, 10ms]
+  ✓  HTTP 403
+  ✓  JSON response envelope
+
+↳ Missing resource
+  GET http://127.0.0.1:24604/leen-abdallah/threats/9223372036854775807 [404 NOT FOUND, 181B, 4ms]
+  ✓  HTTP 404
+  ✓  JSON response envelope
+
+↳ Internal database schema failure
+  GET http://127.0.0.1:24720/leen-abdallah/threats [500 INTERNAL SERVER ERROR, 238B, 7ms]
+  ✓  HTTP 500
+  ✓  JSON response envelope
+
+↳ Temporary database outage
+  GET http://127.0.0.1:24721/leen-abdallah/threats [503 SERVICE UNAVAILABLE, 247B, 2ms]
+  ✓  HTTP 503
+  ✓  JSON response envelope
+
+↳ Create demo indicator
+  POST http://127.0.0.1:24604/leen-abdallah/threats [201 CREATED, 412B, 14ms]
+  ✓  HTTP 201
+  ✓  JSON response envelope
+
+↳ Read new catalogue
+  GET http://127.0.0.1:24604/leen-abdallah/threats [200 OK, 463B, 3ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+  ✓  Catalogue MISS
+
+↳ Repeat catalogue read
+  GET http://127.0.0.1:24604/leen-abdallah/threats [200 OK, 462B, 4ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+  ✓  Catalogue HIT
+
+↳ Update the demo indicator
+  PUT http://127.0.0.1:24604/leen-abdallah/threats/2 [200 OK, 410B, 9ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+
+↳ Read after update
+  GET http://127.0.0.1:24604/leen-abdallah/threats [200 OK, 464B, 3ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+  ✓  Revision invalidated
+  ✓  New severity visible
+
+↳ Delete demo indicator
+  DELETE http://127.0.0.1:24604/leen-abdallah/threats/2 [200 OK, 199B, 6ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+
+❏ S5 Audit Logs
+↳ Reject invalid input
+  GET http://127.0.0.1:24605/leen-abdallah/logs/0 [400 BAD REQUEST, 205B, 11ms]
+  ✓  HTTP 400
+  ✓  JSON response envelope
+
+↳ Require a bearer token
+  GET http://127.0.0.1:24605/leen-abdallah/logs [401 UNAUTHORIZED, 229B, 7ms]
+  ✓  HTTP 401
+  ✓  JSON response envelope
+
+↳ Deny the regular user
+  GET http://127.0.0.1:24605/leen-abdallah/logs [403 FORBIDDEN, 220B, 9ms]
+  ✓  HTTP 403
+  ✓  JSON response envelope
+
+↳ Missing resource
+  GET http://127.0.0.1:24605/leen-abdallah/logs/9223372036854775807 [404 NOT FOUND, 178B, 4ms]
+  ✓  HTTP 404
+  ✓  JSON response envelope
+
+↳ Internal database schema failure
+  GET http://127.0.0.1:24720/leen-abdallah/logs [500 INTERNAL SERVER ERROR, 284B, 2ms]
+  ✓  HTTP 500
+  ✓  JSON response envelope
+  ✓  Diagnostic reference
+
+↳ Temporary database outage
+  GET http://127.0.0.1:24721/leen-abdallah/logs [503 SERVICE UNAVAILABLE, 247B, 2ms]
+  ✓  HTTP 503
+  ✓  JSON response envelope
+
+↳ Search audit records
+  GET http://127.0.0.1:24605/leen-abdallah/logs/search?related_service=threats [200 OK, 2.6kB, 3ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+  ✓  Audit list
+
+❏ S6 Security Reports
+↳ Reject invalid input
+  GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents?days=0 [400 BAD REQUEST, 207B, 9ms]
+  ✓  HTTP 400
+  ✓  JSON response envelope
+
+↳ Require a bearer token
+  GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents [401 UNAUTHORIZED, 229B, 5ms]
+  ✓  HTTP 401
+  ✓  JSON response envelope
+
+↳ Deny the regular user
+  GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents [403 FORBIDDEN, 220B, 9ms]
+  ✓  HTTP 403
+  ✓  JSON response envelope
+
+↳ Missing resource
+  GET http://127.0.0.1:24606/leen-abdallah/reports/absent/report [404 NOT FOUND, 183B, 1ms]
+  ✓  HTTP 404
+  ✓  JSON response envelope
+
+↳ Internal database schema failure
+  GET http://127.0.0.1:24720/leen-abdallah/reports/analytics/incidents [500 INTERNAL SERVER ERROR, 238B, 3ms]
+  ✓  HTTP 500
+  ✓  JSON response envelope
+
+↳ Temporary database outage
+  GET http://127.0.0.1:24721/leen-abdallah/reports/analytics/incidents [503 SERVICE UNAVAILABLE, 247B, 2ms]
+  ✓  HTTP 503
+  ✓  JSON response envelope
+
+↳ Seven days of incident openings
+  GET http://127.0.0.1:24606/leen-abdallah/reports/analytics/incidents?days=7 [200 OK, 685B, 26ms]
+  ✓  HTTP 200
+  ✓  JSON response envelope
+  ✓  Seven daily buckets
+  ✓  Totals reconcile
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              26 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              26 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               0 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              60 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 487ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 5.78kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 7ms [min: 1ms, max: 28ms, s.d.: 6ms] │
+└─────────────────────────────────────────────────────────────┘

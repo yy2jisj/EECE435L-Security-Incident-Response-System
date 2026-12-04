@@ -2,6 +2,8 @@
 
 Every function here is pure: it only reads the list it is given.
 """
+from heapq import nlargest
+
 from asset_service.models import ASSET_TYPES, CRITICALITY_LEVELS
 from incident_service.models import SEVERITIES as INCIDENT_SEVERITIES
 from incident_service.models import STATUSES as INCIDENT_STATUSES
@@ -143,9 +145,9 @@ def most_performed_actions(logs, limit=TOP_ACTION_LIMIT):
 
 def recent_activities(logs, limit=RECENT_ACTIVITY_LIMIT):
     """Return the latest audit log records, newest first."""
-    newest = sorted(logs, key=lambda log: log["log_id"], reverse=True)
+    newest = nlargest(limit, logs, key=lambda log: log["log_id"])
     return [
         {key: log[key] for key in ("log_id", "user_id", "action", "severity_level",
                                    "related_service", "timestamp")}
-        for log in newest[:limit]
+        for log in newest
     ]

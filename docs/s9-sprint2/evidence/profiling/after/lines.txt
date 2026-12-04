@@ -1,0 +1,137 @@
+Timer unit: 1e-09 s
+
+Total time: 0.258431 s
+File: /work/release/playbook_service/app.py
+Function: add_response_action at line 111
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   111                                           @app.post(BASE_ROUTE + "/<item_id>/actions")
+   112                                           @roles_required(config.ROLE_ADMIN, config.ROLE_ANALYST, service=SERVICE)
+   113                                           def add_response_action(item_id):
+   114                                               """Add an ordered step (201); administrator or analyst.
+   115
+   116                                               JSON: action_description, step_number (positive integer, unique within
+   117                                               the playbook). Returns a Pending, unassigned action with no completion
+   118                                               date. Duplicate step numbers return 409. Retrieval sorts by step number;
+   119                                               gaps are allowed and no automated action is executed.
+   120                                               """
+   121        16    5776559.0 361034.9      2.2      data = get_json_body()
+   122        16     209400.0  13087.5      0.1      check_fields(data, required=["action_description", "step_number"])
+   123        16     323547.0  20221.7      0.1      action = ResponseAction(**data)
+   124        32  226237761.0 7.07e+06     87.5      with get_connection() as conn:
+   125        16    4709885.0 294367.8      1.8          conn.execute("BEGIN IMMEDIATE")
+   126        16    8639041.0 539940.1      3.3          item = find_playbook(item_id, conn, include_details=False)
+   127        16     618224.0  38639.0      0.2          if repository.step_exists(item["playbook_id"], action.step_number, conn):
+   128                                                       raise ApiError("Step number already exists in this playbook", 409)
+   129        16    1642618.0 102663.6      0.6          new_id = repository.insert_action(item["playbook_id"], action, conn)
+   130        16    2852632.0 178289.5      1.1          repository.record_action_history(new_id, g.current_user["user_id"], conn)
+   131        32    1174594.0  36706.1      0.5          log_event(g.current_user["user_id"], "Response action added",
+   132        32      71202.0   2225.1      0.0                    f"Action {new_id} added to playbook {item['playbook_id']} "
+   133        32      25648.0    801.5      0.0                    f"at step {action.step_number}", "Information", SERVICE, conn)
+   134        16     588366.0  36772.9      0.2          saved = repository.get_action(new_id, conn)
+   135        16    5561134.0 347570.9      2.2      return success_response("Response action added successfully", saved, 201)
+
+Total time: 0.613881 s
+File: /work/release/playbook_service/app.py
+Function: get_playbook at line 86
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    86                                           @app.get(BASE_ROUTE + "/<item_id>")
+    87                                           @roles_required(*READ_ROLES, service=SERVICE)
+    88                                           def get_playbook(item_id):
+    89                                               """Return metadata, ordered response_actions and action_history (200)."""
+    90        32   23094223.0 721694.5      3.8      with get_connection() as conn:
+    91        16      83457.0   5216.1      0.0          conn.execute("BEGIN")
+    92        16  305867739.0 1.91e+07     49.8          item = find_playbook(item_id, conn)
+    93        16  284835825.0 1.78e+07     46.4      return success_response("Playbook retrieved successfully", item)
+
+Total time: 0.0235553 s
+File: /work/release/playbook_service/app.py
+Function: update_response_action_status at line 138
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   138                                           @app.put(ROUTE_PREFIX + "/actions/<item_id>/status")
+   139                                           @roles_required(config.ROLE_ADMIN, config.ROLE_ANALYST, service=SERVICE)
+   140                                           def update_response_action_status(item_id):
+   141                                               """Update progress (200); administrator or analyst.
+   142
+   143                                               JSON: at least one of status (Pending, In Progress, Completed),
+   144                                               assigned_user_id (existing active user's integer ID, or null to unassign),
+   145                                               completion_date (YYYY-MM-DD). Completion defaults to today's UTC date;
+   146                                               explicit dates must not be in the future. Reopening clears the date.
+   147                                               Unchanged requests preserve history and dates. No ownership restriction
+   148                                               or incident status change is specified by Service 9.
+   149                                               """
+   150        16    4408115.0 275507.2     18.7      data = get_json_body()
+   151        16     147892.0   9243.2      0.6      check_fields(data, allowed=["status", "assigned_user_id", "completion_date"])
+   152        16     172593.0  10787.1      0.7      action_id = playbook_id(item_id, "action id")
+   153        32    5929802.0 185306.3     25.2      with get_connection() as conn:
+   154        16    3273695.0 204605.9     13.9          conn.execute("BEGIN IMMEDIATE")
+   155        16    5593292.0 349580.8     23.7          item = repository.get_action(action_id, conn)
+   156        16       9416.0    588.5      0.0          if item is None:
+   157                                                       raise ApiError("Response action not found", 404)
+   158        16     939081.0  58692.6      4.0          fields = action_update(data, item)
+   159        16      31455.0   1965.9      0.1          if data.get("assigned_user_id") is not None:
+   160                                                       assigned = users.get_by_id(fields["assigned_user_id"], conn)
+   161                                                       if assigned is None:
+   162                                                           raise ApiError("Assigned user not found", 404)
+   163                                                       if assigned["account_status"] != "Active":
+   164                                                           raise ApiError("Assigned user must have an active account", 400)
+   165        16       3726.0    232.9      0.0          saved = item
+   166        16     315822.0  19738.9      1.3          if any(item[name] != value for name, value in fields.items()):
+   167                                                       repository.update_action(action_id, fields, conn)
+   168                                                       repository.record_action_history(action_id, g.current_user["user_id"], conn)
+   169                                                       log_event(g.current_user["user_id"], "Response action updated",
+   170                                                                 f"Action {action_id}: status {item['status']} -> {fields['status']}; "
+   171                                                                 f"assigned user {item['assigned_user_id']} -> {fields['assigned_user_id']}; "
+   172                                                                 f"completion date {item['completion_date']} -> {fields['completion_date']}",
+   173                                                                 "Information", SERVICE, conn)
+   174                                                       saved = repository.get_action(action_id, conn)
+   175        16    2730385.0 170649.1     11.6      return success_response("Response action updated successfully", saved)
+
+Total time: 0.3051 s
+File: /work/release/playbook_service/repository.py
+Function: get_by_id at line 38
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    38                                           def get_by_id(item_id, conn):
+    39        16    9152666.0 572041.6      3.0      item = get_summary(item_id, conn)
+    40        16       7996.0    499.8      0.0      if item is not None:
+    41        32   23542991.0 735718.5      7.7          item["response_actions"] = fetch_all(
+    42        16      25922.0   1620.1      0.0              f"SELECT {ACTION_COLUMNS} FROM response_actions "
+    43        16       4748.0    296.8      0.0              "WHERE playbook_id = ? ORDER BY step_number, action_id", (item_id,), conn,
+    44                                                   )
+    45        32  272308795.0 8.51e+06     89.3          item["action_history"] = fetch_all(
+    46        16      32026.0   2001.6      0.0              "SELECT * FROM response_action_history WHERE playbook_id = ? ORDER BY history_id",
+    47        16      20845.0   1302.8      0.0              (item_id,), conn,
+    48                                                   )
+    49        16       3764.0    235.2      0.0      return item
+
+Total time: 0.539838 s
+File: /work/release/common/errors.py
+Function: success_response at line 34
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    34                                           def success_response(message, data=None, status_code=200):
+    35                                               """Build the JSON success response used everywhere.
+    36
+    37                                               :param message: text shown to the client.
+    38                                               :param data: the result (a dictionary or a list).
+    39                                               :param status_code: HTTP status code.
+    40                                               """
+    41        64  539838014.0 8.43e+06    100.0      return jsonify({"status": "success", "message": message, "data": data}), status_code
+
+Total time: 1.34159 s
+File: /work/release/playbook_service/profile_s9.py
+Function: profile.<locals>.execute at line 143
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   143                                               def execute():
+   144         5       5850.0   1170.0      0.0          for case in cases:
+   145         4 1341587851.0 3.35e+08    100.0              workload.batch(case, size)

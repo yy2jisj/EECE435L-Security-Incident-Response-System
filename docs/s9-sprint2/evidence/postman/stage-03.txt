@@ -1,0 +1,39 @@
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "03 S9 Controlled Server Error" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 03 S9 Controlled Server Error
+Sub-folder Controlled server failure
+
+  GET http://127.0.0.1:61351/Youssef-Al-Hajj-Youness/playbooks [500 INTERNAL SERVER ERROR, 237 B, 31 ms]
+  Pass  HTTP 500
+  Pass  Standard response envelope
+  Pass  Safe error body
+  -
+  | '{"request":"GET http://127.0.0.1:61351/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":500,"cache_
+  | control":null,"response":{"message":"Internal server e
+  | rror","status":"error"}}'
+  -
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  0 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                  3 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 128 ms                                        |
+---------------------------------------------------------------------
+| total data received: 53 B (approx)                                |
+---------------------------------------------------------------------
+| average response time: 31 ms [min: 31 ms, max: 31 ms, s.d.: 0 us] |
+---------------------------------------------------------------------

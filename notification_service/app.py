@@ -1,14 +1,18 @@
+import os
+import sqlite3
+
 from flask import Flask, g, request
 
 from common import config
 from common.audit import log_event
 from common.auth import deny, roles_required
-from common.errors import ApiError, ValidationError, register_error_handlers, success_response
+from common.errors import ApiError, ValidationError, error_response, register_error_handlers, success_response
 from common.validators import check_fields, choice, get_json_body, read_filters
 from notification_service import repository
 from notification_service.models import (
     NOTIFICATION_TYPES, SEVERITIES, STATUSES, Notification, notification_id,
 )
+from notification_service.rate_limit import LIMITERS_KEY, configured_limits, rate_limit_response
 from user_service import repository as users
 
 SERVICE = "notifications"
@@ -17,6 +21,23 @@ OWNER_ROLES = (config.ROLE_USER, config.ROLE_ANALYST)
 
 app = Flask(__name__)
 register_error_handlers(app)
+app.extensions[LIMITERS_KEY] = configured_limits(os.environ)
+
+DATABASE_UNAVAILABLE_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY,
+    sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL,
+}
+
+
+@app.errorhandler(sqlite3.OperationalError)
+def handle_database_error(error):
+    code = getattr(error, "sqlite_errorcode", None)
+    if code is not None and (code & 0xff) in DATABASE_UNAVAILABLE_CODES:
+        app.logger.warning("Notification database unavailable (SQLite code %s)", code)
+        return error_response("Notification data store is unavailable", 503)
+
+    app.logger.exception("Unexpected error: %s", error)
+    return error_response("Internal server error", 500)
 
 
 def check_owner(user_id):
@@ -27,8 +48,11 @@ def check_owner(user_id):
 
 
 def find_notification(value):
-    """Find an accessible notification without disclosing other recipients."""
-    item = repository.get_by_id(notification_id(value))
+    return require_notification_access(repository.get_by_id(notification_id(value)))
+
+
+def require_notification_access(item):
+    """Distinguish visibility and missing resources without revealing other recipients."""
     caller = g.current_user
     if caller["role"] in OWNER_ROLES:
         if item is None or item["user_id"] != caller["user_id"]:
@@ -45,6 +69,9 @@ def create_notification():
 
     Implemented by: Youssef Al Hajj Youness
     """
+    rejected = rate_limit_response("create")
+    if rejected is not None:
+        return rejected
     data = get_json_body()
     check_fields(data, required=["user_id", "title", "message", "notification_type", "severity_level"])
     new_id = repository.insert_notification(Notification(**data))
@@ -84,11 +111,12 @@ def mark_notification_read(item_id):
 
     Implemented by: Youssef Al Hajj Youness
     """
-    item = find_notification(item_id)
-    repository.mark_read(item["notification_id"])
-    log_event(g.current_user["user_id"], "Notification read",
+    caller = g.current_user
+    recipient_id = caller["user_id"] if caller["role"] in OWNER_ROLES else None
+    item = require_notification_access(repository.mark_read(notification_id(item_id), recipient_id))
+    log_event(caller["user_id"], "Notification read",
               f"Notification {item['notification_id']} marked read", "Information", SERVICE)
-    return success_response("Notification marked as read", repository.get_by_id(item["notification_id"]))
+    return success_response("Notification marked as read", item)
 
 
 @app.get(BASE_ROUTE + "/search")
@@ -98,6 +126,9 @@ def search_notifications():
 
     Implemented by: Youssef Al Hajj Youness
     """
+    rejected = rate_limit_response("search")
+    if rejected is not None:
+        return rejected
     filters = read_filters(("user_id", "notification_type", "severity_level", "status"))
     for name in request.args:
         if len(request.args.getlist(name)) != 1 or not request.args[name].strip():

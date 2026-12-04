@@ -1,0 +1,18 @@
+[2026-11-30 20:10:07,867] ERROR in errors: Unexpected error: Controlled S9 test-only repository failure
+Traceback (most recent call last):
+  File "C:\Users\LENOVO\AppData\Local\Temp\eece-s3-implementation-26745\venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO\AppData\Local\Temp\eece-s3-implementation-26745\venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO\Desktop\EECE435L\common\auth.py", line 113, in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO\Desktop\EECE435L\playbook_service\app.py", line 83, in get_all_playbooks
+    return success_response("Playbooks retrieved successfully", repository.get_all())
+                                                                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO\Desktop\EECE435L\docs\s9-sprint2\verify_deployment.py", line 126, in unexpected_failure
+    raise RuntimeError("Controlled S9 test-only repository failure")
+RuntimeError: Controlled S9 test-only repository failure
+127.0.0.1 - - [30/Nov/2026 20:10:07] "GET /Youssef-Al-Hajj-Youness/playbooks HTTP/1.1" 500 -

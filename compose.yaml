@@ -1,0 +1,174 @@
+name: eece435l
+
+x-database-env: &database-env
+  DB_PATH: "${EECE_DB_PATH:-/data/security_incident.db}"
+  SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in the local environment file}"
+
+x-container: &container
+  init: true
+  networks: [backend]
+  volumes: [sqlite:/data]
+
+x-init-gate: &init-gate
+  db-init: {condition: service_completed_successfully}
+
+x-app: &app
+  <<: *container
+  environment: *database-env
+  depends_on: *init-gate
+
+x-compat-image: &compat-image "${COMPOSE_PROJECT_NAME:-eece435l}-compat:local"
+
+x-http-app: &http-app
+  <<: *app
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import os; from urllib.request import Request, urlopen; url = 'http://127.0.0.1:' + os.environ['HTTP_PORT'] + os.environ['HEALTH_PATH']; urlopen(Request(url, method='OPTIONS'), timeout=2).close()"
+    interval: 5s
+    timeout: 3s
+    retries: 3
+    start_period: 5s
+
+x-compat-app: &compat-app
+  <<: *http-app
+  image: *compat-image
+  pull_policy: never
+
+services:
+  db-init:
+    <<: *container
+    image: *compat-image
+    build:
+      context: .
+      dockerfile: deploy/compat.Dockerfile
+    pull_policy: never
+    command: [python, -m, deploy.init_database]
+    environment:
+      <<: *database-env
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the local environment file}"
+
+  users:
+    <<: *compat-app
+    environment:
+      <<: *database-env
+      HTTP_PORT: "5001"
+      APP_MODULE: user_service.app:app
+      HEALTH_PATH: /users/login/AdamYahya
+    ports: ["127.0.0.1:${EECE_USERS_HOST_PORT:-5001}:5001"]
+
+  assets:
+    <<: *compat-app
+    environment:
+      <<: *database-env
+      HTTP_PORT: "5002"
+      APP_MODULE: asset_service.app:app
+      HEALTH_PATH: /assets/AdamYahya
+    ports: ["127.0.0.1:${EECE_ASSETS_HOST_PORT:-5002}:5002"]
+
+  incidents:
+    <<: *app
+    build:
+      context: .
+      dockerfile: incident_service/Dockerfile
+    environment:
+      <<: *database-env
+      USERS_SERVICE_URL: "${USERS_SERVICE_URL:-http://users:5001}"
+    depends_on:
+      <<: *init-gate
+      users: {condition: service_healthy}
+    ports: ["127.0.0.1:${EECE_INCIDENTS_HOST_PORT:-5003}:5003"]
+
+  threats:
+    <<: *http-app
+    build:
+      context: .
+      dockerfile: threat_service/Dockerfile
+    environment:
+      <<: *database-env
+      HTTP_PORT: "5004"
+      HEALTH_PATH: /leen-abdallah/threats
+    ports: ["127.0.0.1:${EECE_THREATS_HOST_PORT:-5004}:5004"]
+
+  logs:
+    <<: *http-app
+    build:
+      context: .
+      dockerfile: log_service/Dockerfile
+    environment:
+      <<: *database-env
+      APP_ENV: "${APP_ENV:-development}"
+      SENTRY_DSN: "${SENTRY_DSN:-}"
+      HTTP_PORT: "5005"
+      HEALTH_PATH: /leen-abdallah/logs
+    ports: ["127.0.0.1:${EECE_LOGS_HOST_PORT:-5005}:5005"]
+
+  reports:
+    <<: *http-app
+    build:
+      context: .
+      dockerfile: report_service/Dockerfile
+    environment:
+      <<: *database-env
+      HTTP_PORT: "5006"
+      HEALTH_PATH: /leen-abdallah/reports/summary
+      USERS_SERVICE_URL: "${USERS_SERVICE_URL:-http://users:5001}"
+      ASSETS_SERVICE_URL: "${ASSETS_SERVICE_URL:-http://assets:5002}"
+      INCIDENTS_SERVICE_URL: "${INCIDENTS_SERVICE_URL:-http://incidents:5003}"
+      THREATS_SERVICE_URL: "${THREATS_SERVICE_URL:-http://threats:5004}"
+      LOGS_SERVICE_URL: "${LOGS_SERVICE_URL:-http://logs:5005}"
+      VULNERABILITIES_SERVICE_URL: "${VULNERABILITIES_SERVICE_URL:-http://vulnerabilities:5007}"
+    depends_on:
+      <<: *init-gate
+      users: {condition: service_healthy}
+      assets: {condition: service_healthy}
+      incidents: {condition: service_healthy}
+      threats: {condition: service_healthy}
+      logs: {condition: service_healthy}
+      vulnerabilities: {condition: service_healthy}
+    ports: ["127.0.0.1:${EECE_REPORTS_HOST_PORT:-5006}:5006"]
+
+  vulnerabilities:
+    <<: *compat-app
+    environment:
+      <<: *database-env
+      HTTP_PORT: "5007"
+      APP_MODULE: vulnerability_service.app:app
+      HEALTH_PATH: /vulnerabilities/AdamYahya
+    ports: ["127.0.0.1:${EECE_VULNERABILITIES_HOST_PORT:-5007}:5007"]
+
+  notifications:
+    <<: *app
+    build:
+      context: .
+      dockerfile: notification_service/Dockerfile
+    environment:
+      <<: *database-env
+      NOTIFICATION_CREATE_LIMIT: "${NOTIFICATION_CREATE_LIMIT:-30}"
+      NOTIFICATION_CREATE_WINDOW_SECONDS: "${NOTIFICATION_CREATE_WINDOW_SECONDS:-60}"
+      NOTIFICATION_SEARCH_LIMIT: "${NOTIFICATION_SEARCH_LIMIT:-60}"
+      NOTIFICATION_SEARCH_WINDOW_SECONDS: "${NOTIFICATION_SEARCH_WINDOW_SECONDS:-60}"
+      NOTIFICATION_RATE_MAX_USERS: "${NOTIFICATION_RATE_MAX_USERS:-4096}"
+    ports: ["127.0.0.1:${EECE_NOTIFICATIONS_HOST_PORT:-5008}:5008"]
+
+  playbooks:
+    <<: *app
+    build:
+      context: .
+      dockerfile: playbook_service/Dockerfile
+    environment:
+      <<: *database-env
+      INCIDENTS_SERVICE_URL: "${INCIDENTS_SERVICE_URL:-http://incidents:5003}"
+    depends_on:
+      <<: *init-gate
+      incidents: {condition: service_healthy}
+    ports: ["127.0.0.1:${EECE_PLAYBOOKS_HOST_PORT:-5009}:5009"]
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  sqlite:

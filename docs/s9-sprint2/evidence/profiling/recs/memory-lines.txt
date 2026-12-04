@@ -1,0 +1,102 @@
+Filename: /work/release/playbook_service/app.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    96     53.1 MiB     53.1 MiB          16   @app.get(BASE_ROUTE + "/recommendations/<item_id>")
+    97                                         @roles_required(*READ_ROLES, service=SERVICE)
+    98                                         def recommend_playbooks(item_id):
+    99                                             """Rank existing playbooks using metadata from an incident S3 lets the caller see."""
+   100     53.1 MiB    849.6 MiB          32       incident = incident_client.fetch_incident(
+   101     53.1 MiB      0.0 MiB          16           playbook_id(item_id, "incident id"), request.headers["Authorization"],
+   102                                             )
+   103     53.1 MiB    849.6 MiB          16       ranked = recommendations.rank(incident, repository.recommendation_candidates())
+   104     53.1 MiB      0.0 MiB          32       body, status = success_response("Playbook recommendations retrieved successfully", {
+   105     53.1 MiB      0.0 MiB          16           "incident": incident,
+   106     53.1 MiB      0.0 MiB          16           "recommendations": ranked,
+   107                                             })
+   108     53.1 MiB      0.0 MiB          16       return body, status, {"Cache-Control": "no-store"}
+
+
+Filename: /work/release/playbook_service/recommendations.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    12     53.1 MiB    849.6 MiB          16   def rank(incident, playbooks):
+    13                                             """Require matching categories and allow at most one step of severity difference."""
+    14     53.1 MiB      0.0 MiB          16       category = normalize_category(incident["category"])
+    15     53.1 MiB      0.0 MiB          16       incident_level = SEVERITY_ORDER[incident["severity_level"]]
+    16     53.1 MiB      0.0 MiB          16       matches = []
+    17     53.1 MiB      0.0 MiB         784       for playbook in playbooks:
+    18     53.1 MiB      0.0 MiB         768           playbook_category = normalize_category(playbook.get("incident_category"))
+    19     53.1 MiB      0.0 MiB         768           if not playbook_category or playbook_category != category:
+    20     53.1 MiB      0.0 MiB         256               continue
+    21     53.1 MiB      0.0 MiB         512           severity = playbook.get("severity_level")
+    22     53.1 MiB      0.0 MiB         512           if not isinstance(severity, str) or severity not in SEVERITY_ORDER:
+    23                                                     continue
+    24     53.1 MiB      0.0 MiB         512           level = SEVERITY_ORDER[severity]
+    25     53.1 MiB      0.0 MiB         512           distance = abs(incident_level - level)
+    26     53.1 MiB      0.0 MiB         512           if distance > 1:
+    27     53.1 MiB      0.0 MiB         256               continue
+    28     53.1 MiB      0.0 MiB         512           matches.append({
+    29     53.1 MiB      0.0 MiB         256               "playbook_id": playbook["playbook_id"],
+    30     53.1 MiB      0.0 MiB         256               "playbook_name": playbook["playbook_name"],
+    31     53.1 MiB      0.0 MiB         256               "incident_category": playbook["incident_category"],
+    32     53.1 MiB      0.0 MiB         256               "severity_level": severity,
+    33     53.1 MiB      0.0 MiB         256               "severity_distance": distance,
+    34     53.1 MiB      0.0 MiB         512               "reasons": ["Category matches the incident",
+    35     53.1 MiB      0.0 MiB         256                           "Severity matches the incident" if distance == 0
+    36     53.1 MiB      0.0 MiB         128                           else "Severity is one level from the incident"],
+    37                                                 })
+    38
+    39     53.1 MiB      0.0 MiB         784       matches.sort(key=lambda item: (item["severity_distance"], -SEVERITY_ORDER[item["severity_level"]],
+    40     53.1 MiB      0.0 MiB         256                                      item["playbook_id"]))
+    41     53.1 MiB      0.0 MiB         272       for position, match in enumerate(matches, 1):
+    42     53.1 MiB      0.0 MiB         256           match["rank"] = position
+    43     53.1 MiB      0.0 MiB          16       return matches
+
+
+Filename: /work/release/playbook_service/incident_client.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    14     53.1 MiB    849.6 MiB          16   def fetch_incident(incident_id, authorization):
+    15     53.1 MiB      0.0 MiB          16       url = f"{config.service_url('incidents').rstrip('/')}{INCIDENT_ROUTE}/{incident_id}"
+    16     53.1 MiB      0.0 MiB          16       try:
+    17     53.1 MiB      0.0 MiB          32           response = requests.get(url, headers={"Authorization": authorization},
+    18     53.1 MiB      0.0 MiB          16                                   timeout=TIMEOUT_SECONDS, allow_redirects=False)
+    19                                             except requests.RequestException:
+    20                                                 raise ApiError(UNAVAILABLE, 503) from None
+    21
+    22     53.1 MiB      0.0 MiB          16       if response.status_code == 403:
+    23                                                 raise ApiError("Incident is not accessible", 403)
+    24     53.1 MiB      0.0 MiB          16       if response.status_code == 404:
+    25                                                 raise ApiError("Incident not found", 404)
+    26     53.1 MiB      0.0 MiB          16       if response.status_code == 401:
+    27                                                 raise ApiError("Incident authentication was rejected", 401)
+    28     53.1 MiB      0.0 MiB          16       if response.status_code != 200:
+    29                                                 raise ApiError(UNAVAILABLE, 503)
+    30
+    31     53.1 MiB      0.0 MiB          16       try:
+    32     53.1 MiB      0.0 MiB          16           payload = response.json()
+    33                                             except ValueError:
+    34                                                 raise ApiError(UNAVAILABLE, 503) from None
+    35     53.1 MiB      0.0 MiB          16       if not isinstance(payload, dict) or payload.get("status") != "success":
+    36                                                 raise ApiError(UNAVAILABLE, 503)
+    37     53.1 MiB      0.0 MiB          16       incident = payload.get("data")
+    38     53.1 MiB      0.0 MiB          16       if not isinstance(incident, dict):
+    39                                                 raise ApiError(UNAVAILABLE, 503)
+    40     53.1 MiB      0.0 MiB          16       category = incident.get("category")
+    41     53.1 MiB      0.0 MiB          16       severity = incident.get("severity_level")
+    42     53.1 MiB      0.0 MiB          48       if (type(incident.get("incident_id")) is not int or incident["incident_id"] != incident_id
+    43     53.1 MiB      0.0 MiB          48               or not isinstance(category, str) or not category.strip() or severity not in SEVERITIES):
+    44                                                 raise ApiError(UNAVAILABLE, 503)
+    45     53.1 MiB      0.0 MiB          16       return {"incident_id": incident_id, "category": category, "severity_level": severity}
+
+
+Filename: /work/release/playbook_service/profile_s9.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   143     53.1 MiB     53.1 MiB           1       def execute():
+   144     53.1 MiB      0.0 MiB           2           for case in cases:
+   145     53.1 MiB     53.1 MiB           1               workload.batch(case, size)

@@ -192,6 +192,33 @@ CREATE TABLE IF NOT EXISTS response_action_history (
 CREATE INDEX IF NOT EXISTS response_action_history_action
 ON response_action_history (action_id, history_id);
 
+
+-- Every catalogue write changes its revision in the same transaction.
+CREATE TABLE IF NOT EXISTS threat_catalogue_identity (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    database_id TEXT NOT NULL
+);
+INSERT OR IGNORE INTO threat_catalogue_identity VALUES (1, lower(hex(randomblob(16))));
+CREATE TABLE IF NOT EXISTS threat_catalogue_revision (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    revision INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO threat_catalogue_revision(singleton) VALUES (1);
+CREATE TRIGGER IF NOT EXISTS threat_revision_insert
+AFTER INSERT ON threats BEGIN
+    UPDATE threat_catalogue_revision SET revision = revision + 1 WHERE singleton = 1;
+END;
+CREATE TRIGGER IF NOT EXISTS threat_revision_update
+AFTER UPDATE ON threats BEGIN
+    UPDATE threat_catalogue_revision SET revision = revision + 1 WHERE singleton = 1;
+END;
+CREATE TRIGGER IF NOT EXISTS threat_revision_delete
+AFTER DELETE ON threats BEGIN
+    UPDATE threat_catalogue_revision SET revision = revision + 1 WHERE singleton = 1;
+END;
+
+-- The log search API filters timestamps by their SQLite calendar date.
+CREATE INDEX IF NOT EXISTS logs_by_calendar_day ON logs(date(timestamp));
 -- Multi-factor authentication (Service 1, Sprint II). The TOTP seed itself is
 -- never stored: it is derived from MFA_SEED_KEY and seed_salt.
 CREATE TABLE IF NOT EXISTS user_mfa (

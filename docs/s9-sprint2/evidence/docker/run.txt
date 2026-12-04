@@ -1,0 +1,874 @@
+$ docker image inspect --format "image={{.Id}} user={{.Config.User}} ports={{json .Config.ExposedPorts}}" eece435l-s9-sprint2:local
+image=sha256:b300134684d3eeab2b10a0447b7eb83096b967169c392ebef11093bfee4a7714 user=10001:10001 ports={"5009/tcp":{}}
+$ docker network create eece-s9-1eecfd-net
+93aefe38fd3ac7583ad2ba9dff7403f9fbf3c2e39254899f8d5ce0a06ba640e1
+$ docker volume create eece-s9-1eecfd-db
+eece-s9-1eecfd-db
+$ docker run --rm --mount type=volume,source=eece-s9-1eecfd-db,target=/data -e ADMIN_PASSWORD -e SECRET_KEY eece435l-s9-sprint2:local python -m database.init_db
+Database ready at /data/security_incident.db
+$ docker run -d --name eece-s9-1eecfd-s1 --network eece-s9-1eecfd-net --network-alias users -p 127.0.0.1::5001 --mount type=volume,source=eece-s9-1eecfd-db,target=/data -e SECRET_KEY --no-healthcheck eece435l-s9-sprint2:local waitress-serve --listen=0.0.0.0:5001 user_service.app:app
+ecaca4b821e5b5c54419061a22627c2a21fafe9c4e5505c08dad7e8ff2504a6f
+$ docker run -d --name eece-s9-1eecfd-s3 --network eece-s9-1eecfd-net --network-alias incidents -p 127.0.0.1::5003 --mount type=volume,source=eece-s9-1eecfd-db,target=/data -e SECRET_KEY -e USERS_SERVICE_URL=http://users:5001 eece435l-s9-s3-integration:local
+dc667049be16aaea2af618efe9ca63a20abe737e3064a4714b5027086443a5eb
+$ docker run -d --name eece-s9-1eecfd-s9 --network eece-s9-1eecfd-net --network-alias playbooks -p 127.0.0.1::5009 --mount type=volume,source=eece-s9-1eecfd-db,target=/data -e SECRET_KEY -e INCIDENTS_SERVICE_URL=http://incidents:5003 eece435l-s9-sprint2:local
+d2755c69f46faf145e07d3800695377534d22d861188a40083ea747bc01825df
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+healthy
+Observed healthy
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+healthy
+Observed healthy
+$ docker port eece-s9-1eecfd-s1 5001/tcp
+127.0.0.1:64421
+$ docker port eece-s9-1eecfd-s3 5003/tcp
+127.0.0.1:64422
+$ docker port eece-s9-1eecfd-s9 5009/tcp
+127.0.0.1:64423
+Observed 200
+$ docker ps --filter name=eece-s9-1eecfd --format "{{.Names}} | {{.Status}} | {{.Ports}}"
+eece-s9-1eecfd-s9 | Up 6 seconds (healthy) | 127.0.0.1:64423->5009/tcp
+eece-s9-1eecfd-s3 | Up 6 seconds (healthy) | 127.0.0.1:64422->5003/tcp
+eece-s9-1eecfd-s1 | Up 7 seconds | 127.0.0.1:64421->5001/tcp
+$ docker inspect --format "{{range .Mounts}}{{.Type}} {{.Name}} {{.Destination}}{{end}}" eece-s9-1eecfd-s9
+volume eece-s9-1eecfd-db /data
+POST http://127.0.0.1:64421/users/login/AdamYahya -> 200
+POST http://127.0.0.1:64421/users/register/AdamYahya -> 201
+POST http://127.0.0.1:64421/users/login/AdamYahya -> 200
+POST http://127.0.0.1:64421/users/register/AdamYahya -> 201
+POST http://127.0.0.1:64421/users/login/AdamYahya -> 200
+POST http://127.0.0.1:64421/users/register/AdamYahya -> 201
+POST http://127.0.0.1:64421/users/login/AdamYahya -> 200
+POST http://127.0.0.1:64421/users/register/AdamYahya -> 201
+POST http://127.0.0.1:64421/users/login/AdamYahya -> 200
+$ docker exec eece-s9-1eecfd-s9 python -c "from common.db import execute; print(execute(\"INSERT INTO assets (asset_name,asset_type,ip_address,department,owner_id,criticality_level) VALUES ('Demo server','Server','192.0.2.30','Security',4,'High')\"))"
+1
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "01 S9 Playbook Lifecycle" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 01 S9 Playbook Lifecycle
+Sub-folder Create disposable playbook
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [201 CREATED, 468 B, 45 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"Create disposable playbook\\", \\"description\\": \\
+  | "Confirm scope and document the response.\\", \\"incid
+  | ent_category\\": \\"Malware\\", \\"severity_level\\":
+  | \\"High\\"}","status":201,"cache_control":null,"respon
+  | se":{"data":{"action_history":[],"created_at":"2026-11
+  | -30 18:09:55","created_by":1,"description":"Confirm sc
+  | ope and document the response.","incident_category":"M
+  | alware","playbook_id":1,"playbook_name":"Create dispos
+  | able playbook","response_actions":[],"severity_level":
+  | "High"},"message":"Playbook created successfully","sta
+  | tus":"success"}}'
+  -
+
+Sub-folder List playbooks
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [200 OK, 426 B, 7 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Created playbook appears
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":200,"cache_
+  | control":null,"response":{"data":[{"created_at":"2026-
+  | 11-30 18:09:55","created_by":1,"description":"Confirm
+  | scope and document the response.","incident_category":
+  | "Malware","playbook_id":1,"playbook_name":"Create disp
+  | osable playbook","severity_level":"High"}],"message":"
+  | Playbooks retrieved successfully","status":"success"}}
+  | '
+  -
+
+Sub-folder Add second response step
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/1/actions [201 CREATED, 369 B, 20 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks/1/actions","input":"{\\"step_numb
+  | er\\": 2, \\"action_description\\": \\"Record follow-u
+  | p actions\\"}","status":201,"cache_control":null,"resp
+  | onse":{"data":{"action_description":"Record follow-up
+  | actions","action_id":1,"assigned_user_id":null,"comple
+  | tion_date":null,"playbook_id":1,"status":"Pending","st
+  | ep_number":2},"message":"Response action added success
+  | fully","status":"success"}}'
+  -
+
+Sub-folder Add first response step
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/1/actions [201 CREATED, 370 B, 21 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks/1/actions","input":"{\\"step_numb
+  | er\\": 1, \\"action_description\\": \\"Review the inci
+  | dent scope\\"}","status":201,"cache_control":null,"res
+  | ponse":{"data":{"action_description":"Review the incid
+  | ent scope","action_id":2,"assigned_user_id":null,"comp
+  | letion_date":null,"playbook_id":1,"status":"Pending","
+  | step_number":1},"message":"Response action added succe
+  | ssfully","status":"success"}}'
+  -
+
+Sub-folder Assign action and start work
+
+  PUT http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/actions/2/status [200 OK, 368 B, 18 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Assigned analyst recorded
+  -
+  | '{"request":"PUT http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/actions/2/status","input":"{\\"assigned_user
+  | _id\\": 2, \\"status\\": \\"In Progress\\"}","status":
+  | 200,"cache_control":null,"response":{"data":{"action_d
+  | escription":"Review the incident scope","action_id":2,
+  | "assigned_user_id":2,"completion_date":null,"playbook_
+  | id":1,"status":"In Progress","step_number":1},"message
+  | ":"Response action updated successfully","status":"suc
+  | cess"}}'
+  -
+
+Sub-folder Complete assigned action
+
+  PUT http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/actions/2/status [200 OK, 374 B, 15 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Completion date saved
+  -
+  | '{"request":"PUT http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/actions/2/status","input":"{\\"status\\": \\
+  | "Completed\\"}","status":200,"cache_control":null,"res
+  | ponse":{"data":{"action_description":"Review the incid
+  | ent scope","action_id":2,"assigned_user_id":2,"complet
+  | ion_date":"2026-11-30","playbook_id":1,"status":"Compl
+  | eted","step_number":1},"message":"Response action upda
+  | ted successfully","status":"success"}}'
+  -
+
+Sub-folder Read ordered steps and history
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/1 [200 OK, 1.67 KB, 5 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Steps are ordered
+  Pass  State transitions are retained
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/1","input":null,"status":200,"cach
+  | e_control":null,"response":{"data":{"action_history":[
+  | {"action_description":"Record follow-up actions","acti
+  | on_id":1,"assigned_user_id":null,"changed_at":"2026-11
+  | -30 18:09:55","changed_by":2,"completion_date":null,"h
+  | istory_id":1,"playbook_id":1,"status":"Pending","step_
+  | number":2},{"action_description":"Review the incident
+  | scope","action_id":2,"assigned_user_id":null,"changed_
+  | at":"2026-11-30 18:09:55","changed_by":2,"completion_d
+  | ate":null,"history_id":2,"playbook_id":1,"status":"Pen
+  | ding","step_number":1},{"action_description":"Review t
+  | he incident scope","action_id":2,"assigned_user_id":2,
+  | "changed_at":"2026-11-30 18:09:55","changed_by":2,"com
+  | pletion_date":null,"history_id":3,"playbook_id":1,"sta
+  | tus":"In Progress","step_number":1},{"action_descripti
+  | on":"Review the incident scope","action_id":2,"assigne
+  | d_user_id":2,"changed_at":"2026-11-30 18:09:55","chang
+  | ed_by":2,"completion_date":"2026-11-30","history_id":4
+  | ,"playbook_id":1,"status":"Completed","step_number":1}
+  | ],"created_at":"2026-11-30 18:09:55","created_by":1,"d
+  | escription":"Confirm scope and document the response."
+  | ,"incident_category":"Malware","playbook_id":1,"playbo
+  | ok_name":"Create disposable playbook","response_action
+  | s":[{"action_description":"Review the incident scope",
+  | "action_id":2,"assigned_user_id":2,"completion_date":"
+  | 2026-11-30","playbook_id":1,"status":"Completed","step
+  | _number":1},{"action_description":"Record follow-up ac
+  | tions","action_id":1,"assigned_user_id":null,"completi
+  | on_date":null,"playbook_id":1,"status":"Pending","step
+  | _number":2}],"severity_level":"High"},"message":"Playb
+  | ook retrieved successfully","status":"success"}}'
+  -
+
+Sub-folder Delete disposable playbook
+
+  DELETE http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/1 [200 OK, 201 B, 14 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  -
+  | '{"request":"DELETE http://127.0.0.1:64423/Youssef-Al-
+  | Hajj-Youness/playbooks/1","input":null,"status":200,"c
+  | ache_control":null,"response":{"data":null,"message":"
+  | Playbook deleted successfully","status":"success"}}'
+  -
+
+Sub-folder Read missing playbook
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/1 [404 NOT FOUND, 183 B, 6 ms]
+  Pass  HTTP 404
+  Pass  Standard response envelope
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/1","input":null,"status":404,"cach
+  | e_control":null,"response":{"message":"Playbook not fo
+  | und","status":"error"}}'
+  -
+
+Sub-folder Reject missing required fields
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [400 BAD REQUEST, 239 B, 8 ms]
+  Pass  HTTP 400
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"Incomplete\\"}","status":400,"cache_control":null,"r
+  | esponse":{"message":"Missing required fields: descript
+  | ion, incident_category, severity_level","status":"erro
+  | r"}}'
+  -
+
+Sub-folder Reject missing token
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [401 UNAUTHORIZED, 229 B, 16 ms]
+  Pass  HTTP 401
+  Pass  Standard response envelope
+  -
+  | `{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":401,"cache_
+  | control":null,"response":{"message":"Authentication re
+  | quired: send 'Authorization: Bearer <token>'","status"
+  | :"error"}}`
+  -
+
+Sub-folder Reject disallowed S9 role
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [403 FORBIDDEN, 220 B, 17 ms]
+  Pass  HTTP 403
+  Pass  Standard response envelope
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":403,"cache_
+  | control":null,"response":{"message":"User does not hav
+  | e permission to perform this operation","status":"erro
+  | r"}}'
+  -
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                 12 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                 12 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  0 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                 29 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 1030 ms                                       |
+---------------------------------------------------------------------
+| total data received: 3.51 KB (approx)                             |
+---------------------------------------------------------------------
+| average response time: 16 ms [min: 5 ms, max: 45 ms, s.d.: 10 ms] |
+---------------------------------------------------------------------
+
+$ docker exec eece-s9-1eecfd-s9 python -c "from common.db import fetch_one, fetch_all; print(fetch_one('SELECT count(*) AS active_actions FROM response_actions')); print([row['status'] for row in fetch_all('SELECT status FROM response_action_history ORDER BY history_id')])"
+{'active_actions': 0}
+['Pending', 'Pending', 'In Progress', 'Completed']
+The deleted playbook left four history rows and no live response actions.
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "02 S9 Response Recommendations" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 02 S9 Response Recommendations
+Sub-folder Critical malware playbook
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [201 CREATED, 471 B, 40 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"Critical malware playbook\\", \\"description\\": \\"
+  | Confirm scope and document the response.\\", \\"incide
+  | nt_category\\": \\"Malware\\", \\"severity_level\\": \
+  | \"Critical\\"}","status":201,"cache_control":null,"res
+  | ponse":{"data":{"action_history":[],"created_at":"2026
+  | -11-30 18:09:59","created_by":1,"description":"Confirm
+  |  scope and document the response.","incident_category"
+  | :"Malware","playbook_id":2,"playbook_name":"Critical m
+  | alware playbook","response_actions":[],"severity_level
+  | ":"Critical"},"message":"Playbook created successfully
+  | ","status":"success"}}'
+  -
+
+Sub-folder High malware playbook
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [201 CREATED, 463 B, 19 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"High malware playbook\\", \\"description\\": \\"Conf
+  | irm scope and document the response.\\", \\"incident_c
+  | ategory\\": \\"malware\\", \\"severity_level\\": \\"Hi
+  | gh\\"}","status":201,"cache_control":null,"response":{
+  | "data":{"action_history":[],"created_at":"2026-11-30 1
+  | 8:10:00","created_by":1,"description":"Confirm scope a
+  | nd document the response.","incident_category":"malwar
+  | e","playbook_id":3,"playbook_name":"High malware playb
+  | ook","response_actions":[],"severity_level":"High"},"m
+  | essage":"Playbook created successfully","status":"succ
+  | ess"}}'
+  -
+
+Sub-folder Second high malware playbook
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [201 CREATED, 470 B, 15 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"Second high malware playbook\\", \\"description\\":
+  | \\"Confirm scope and document the response.\\", \\"inc
+  | ident_category\\": \\"MALWARE\\", \\"severity_level\\"
+  | : \\"High\\"}","status":201,"cache_control":null,"resp
+  | onse":{"data":{"action_history":[],"created_at":"2026-
+  | 11-30 18:10:00","created_by":1,"description":"Confirm
+  | scope and document the response.","incident_category":
+  | "MALWARE","playbook_id":4,"playbook_name":"Second high
+  |  malware playbook","response_actions":[],"severity_lev
+  | el":"High"},"message":"Playbook created successfully",
+  | "status":"success"}}'
+  -
+
+Sub-folder Low malware playbook
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [201 CREATED, 461 B, 26 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"Low malware playbook\\", \\"description\\": \\"Confi
+  | rm scope and document the response.\\", \\"incident_ca
+  | tegory\\": \\"Malware\\", \\"severity_level\\": \\"Low
+  | \\"}","status":201,"cache_control":null,"response":{"d
+  | ata":{"action_history":[],"created_at":"2026-11-30 18:
+  | 10:00","created_by":1,"description":"Confirm scope and
+  |  document the response.","incident_category":"Malware"
+  | ,"playbook_id":5,"playbook_name":"Low malware playbook
+  | ","response_actions":[],"severity_level":"Low"},"messa
+  | ge":"Playbook created successfully","status":"success"
+  | }}'
+  -
+
+Sub-folder Medium phishing playbook
+
+  POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks [201 CREATED, 469 B, 19 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64423/Youssef-Al-Ha
+  | jj-Youness/playbooks","input":"{\\"playbook_name\\": \
+  | \"Medium phishing playbook\\", \\"description\\": \\"C
+  | onfirm scope and document the response.\\", \\"inciden
+  | t_category\\": \\"Phishing\\", \\"severity_level\\": \
+  | \"Medium\\"}","status":201,"cache_control":null,"respo
+  | nse":{"data":{"action_history":[],"created_at":"2026-1
+  | 1-30 18:10:00","created_by":1,"description":"Confirm s
+  | cope and document the response.","incident_category":"
+  | Phishing","playbook_id":6,"playbook_name":"Medium phis
+  | hing playbook","response_actions":[],"severity_level":
+  | "Medium"},"message":"Playbook created successfully","s
+  | tatus":"success"}}'
+  -
+
+Sub-folder Create Malware incident in S3
+
+  POST http://127.0.0.1:64422/Youssef-Al-Hajj-Youness/incidents [201 CREATED, 480 B, 21 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64422/Youssef-Al-Ha
+  | jj-Youness/incidents","input":"{\\"title\\": \\"S9 Dem
+  | o Malware\\", \\"description\\": \\"Review sample inci
+  | dent.\\", \\"category\\": \\"Malware\\", \\"severity_l
+  | evel\\": \\"High\\", \\"reporter_id\\": 4, \\"asset_id
+  | \\": 1}","status":201,"cache_control":null,"response":
+  | {"data":{"asset_id":1,"assigned_analyst_id":null,"cate
+  | gory":"Malware","creation_date":"2026-11-30","descript
+  | ion":"Review sample incident.","incident_id":1,"invest
+  | igation_notes":[],"reporter_id":4,"resolution_date":nu
+  | ll,"severity_level":"High","status":"Open","title":"S9
+  |  Demo Malware"},"message":"Incident created successful
+  | ly","status":"success"}}'
+  -
+
+Sub-folder Assign Malware incident to analyst in S3
+
+  PUT http://127.0.0.1:64422/Youssef-Al-Hajj-Youness/incidents/1/assign [200 OK, 473 B, 30 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  -
+  | '{"request":"PUT http://127.0.0.1:64422/Youssef-Al-Haj
+  | j-Youness/incidents/1/assign","input":"{\\"analyst_id\
+  | \": 2}","status":200,"cache_control":null,"response":{
+  | "data":{"asset_id":1,"assigned_analyst_id":2,"category
+  | ":"Malware","creation_date":"2026-11-30","description"
+  | :"Review sample incident.","incident_id":1,"investigat
+  | ion_notes":[],"reporter_id":4,"resolution_date":null,"
+  | severity_level":"High","status":"Open","title":"S9 Dem
+  | o Malware"},"message":"Incident assigned successfully"
+  | ,"status":"success"}}'
+  -
+
+Sub-folder Create Phishing incident in S3
+
+  POST http://127.0.0.1:64422/Youssef-Al-Hajj-Youness/incidents [201 CREATED, 484 B, 17 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64422/Youssef-Al-Ha
+  | jj-Youness/incidents","input":"{\\"title\\": \\"S9 Dem
+  | o Phishing\\", \\"description\\": \\"Review sample inc
+  | ident.\\", \\"category\\": \\"Phishing\\", \\"severity
+  | _level\\": \\"Medium\\", \\"reporter_id\\": 4, \\"asse
+  | t_id\\": 1}","status":201,"cache_control":null,"respon
+  | se":{"data":{"asset_id":1,"assigned_analyst_id":null,"
+  | category":"Phishing","creation_date":"2026-11-30","des
+  | cription":"Review sample incident.","incident_id":2,"i
+  | nvestigation_notes":[],"reporter_id":4,"resolution_dat
+  | e":null,"severity_level":"Medium","status":"Open","tit
+  | le":"S9 Demo Phishing"},"message":"Incident created su
+  | ccessfully","status":"success"}}'
+  -
+
+Sub-folder Assign Phishing incident to analyst in S3
+
+  PUT http://127.0.0.1:64422/Youssef-Al-Hajj-Youness/incidents/2/assign [200 OK, 477 B, 31 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  -
+  | '{"request":"PUT http://127.0.0.1:64422/Youssef-Al-Haj
+  | j-Youness/incidents/2/assign","input":"{\\"analyst_id\
+  | \": 2}","status":200,"cache_control":null,"response":{
+  | "data":{"asset_id":1,"assigned_analyst_id":2,"category
+  | ":"Phishing","creation_date":"2026-11-30","description
+  | ":"Review sample incident.","incident_id":2,"investiga
+  | tion_notes":[],"reporter_id":4,"resolution_date":null,
+  | "severity_level":"Medium","status":"Open","title":"S9
+  | Demo Phishing"},"message":"Incident assigned successfu
+  | lly","status":"success"}}'
+  -
+
+Sub-folder Create Power Loss incident in S3
+
+  POST http://127.0.0.1:64422/Youssef-Al-Hajj-Youness/incidents [201 CREATED, 490 B, 15 ms]
+  Pass  HTTP 201
+  Pass  Standard response envelope
+  -
+  | '{"request":"POST http://127.0.0.1:64422/Youssef-Al-Ha
+  | jj-Youness/incidents","input":"{\\"title\\": \\"S9 Dem
+  | o Power Loss\\", \\"description\\": \\"Review sample i
+  | ncident.\\", \\"category\\": \\"Power Loss\\", \\"seve
+  | rity_level\\": \\"Critical\\", \\"reporter_id\\": 4, \
+  | \"asset_id\\": 1}","status":201,"cache_control":null,"
+  | response":{"data":{"asset_id":1,"assigned_analyst_id":
+  | null,"category":"Power Loss","creation_date":"2026-11-
+  | 30","description":"Review sample incident.","incident_
+  | id":3,"investigation_notes":[],"reporter_id":4,"resolu
+  | tion_date":null,"severity_level":"Critical","status":"
+  | Open","title":"S9 Demo Power Loss"},"message":"Inciden
+  | t created successfully","status":"success"}}'
+  -
+
+Sub-folder Assign Power Loss incident to analyst in S3
+
+  PUT http://127.0.0.1:64422/Youssef-Al-Hajj-Youness/incidents/3/assign [200 OK, 483 B, 25 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  -
+  | '{"request":"PUT http://127.0.0.1:64422/Youssef-Al-Haj
+  | j-Youness/incidents/3/assign","input":"{\\"analyst_id\
+  | \": 2}","status":200,"cache_control":null,"response":{
+  | "data":{"asset_id":1,"assigned_analyst_id":2,"category
+  | ":"Power Loss","creation_date":"2026-11-30","descripti
+  | on":"Review sample incident.","incident_id":3,"investi
+  | gation_notes":[],"reporter_id":4,"resolution_date":nul
+  | l,"severity_level":"Critical","status":"Open","title":
+  | "S9 Demo Power Loss"},"message":"Incident assigned suc
+  | cessfully","status":"success"}}'
+  -
+
+Sub-folder Rank matching playbooks with reasons
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 [200 OK, 1018 B, 20 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Two exact matches precede the adjacent match
+  Pass  Ranking and reasons are explicit
+  Pass  Only incident matching fields are exposed
+  Pass  Recommendation is not cached
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/1","input":null,"s
+  | tatus":200,"cache_control":"no-store","response":{"dat
+  | a":{"incident":{"category":"Malware","incident_id":1,"
+  | severity_level":"High"},"recommendations":[{"incident_
+  | category":"malware","playbook_id":3,"playbook_name":"H
+  | igh malware playbook","rank":1,"reasons":["Category ma
+  | tches the incident","Severity matches the incident"],"
+  | severity_distance":0,"severity_level":"High"},{"incide
+  | nt_category":"MALWARE","playbook_id":4,"playbook_name"
+  | :"Second high malware playbook","rank":2,"reasons":["C
+  | ategory matches the incident","Severity matches the in
+  | cident"],"severity_distance":0,"severity_level":"High"
+  | },{"incident_category":"Malware","playbook_id":2,"play
+  | book_name":"Critical malware playbook","rank":3,"reaso
+  | ns":["Category matches the incident","Severity is one
+  | level from the incident"],"severity_distance":1,"sever
+  | ity_level":"Critical"}]},"message":"Playbook recommend
+  | ations retrieved successfully","status":"success"}}'
+  -
+
+Sub-folder Recommend different playbook for Phishing
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/2 [200 OK, 564 B, 15 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Only phishing playbook applies
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/2","input":null,"s
+  | tatus":200,"cache_control":"no-store","response":{"dat
+  | a":{"incident":{"category":"Phishing","incident_id":2,
+  | "severity_level":"Medium"},"recommendations":[{"incide
+  | nt_category":"Phishing","playbook_id":6,"playbook_name
+  | ":"Medium phishing playbook","rank":1,"reasons":["Cate
+  | gory matches the incident","Severity matches the incid
+  | ent"],"severity_distance":0,"severity_level":"Medium"}
+  | ]},"message":"Playbook recommendations retrieved succe
+  | ssfully","status":"success"}}'
+  -
+
+Sub-folder Return no eligible playbook
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/3 [200 OK, 344 B, 24 ms]
+  Pass  HTTP 200
+  Pass  Standard response envelope
+  Pass  Recommendations are empty
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/3","input":null,"s
+  | tatus":200,"cache_control":"no-store","response":{"dat
+  | a":{"incident":{"category":"Power Loss","incident_id":
+  | 3,"severity_level":"Critical"},"recommendations":[]},"
+  | message":"Playbook recommendations retrieved successfu
+  | lly","status":"success"}}'
+  -
+
+Sub-folder Deny unassigned analyst
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 [403 FORBIDDEN, 191 B, 21 ms]
+  Pass  HTTP 403
+  Pass  Standard response envelope
+  Pass  Denial has no incident data
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/1","input":null,"s
+  | tatus":403,"cache_control":null,"response":{"message":
+  | "Incident is not accessible","status":"error"}}'
+  -
+
+Sub-folder Deny employee at S9
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 [403 FORBIDDEN, 220 B, 19 ms]
+  Pass  HTTP 403
+  Pass  Standard response envelope
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/1","input":null,"s
+  | tatus":403,"cache_control":null,"response":{"message":
+  | "User does not have permission to perform this operati
+  | on","status":"error"}}'
+  -
+
+Sub-folder Reject unknown incident for administrator
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/9223372036854775807 [404 NOT FOUND, 183 B, 10 ms]
+  Pass  HTTP 404
+  Pass  Standard response envelope
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/922337203685477580
+  | 7","input":null,"status":404,"cache_control":null,"res
+  | ponse":{"message":"Incident not found","status":"error
+  | "}}'
+  -
+
+Sub-folder Reject malformed incident identifier
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/not-an-id [400 BAD REQUEST, 210 B, 6 ms]
+  Pass  HTTP 400
+  Pass  Standard response envelope
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/not-an-id","input"
+  | :null,"status":400,"cache_control":null,"response":{"m
+  | essage":"incident id must be a positive whole number",
+  | "status":"error"}}'
+  -
+
+Sub-folder Reject unauthenticated recommendation
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 [401 UNAUTHORIZED, 229 B, 25 ms]
+  Pass  HTTP 401
+  Pass  Standard response envelope
+  -
+  | `{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/1","input":null,"s
+  | tatus":401,"cache_control":null,"response":{"message":
+  | "Authentication required: send 'Authorization: Bearer
+  | <token>'","status":"error"}}`
+  -
+
+--------------------------------------------------------------------
+|                         |           executed |            failed |
+--------------------------+--------------------+--------------------
+|              iterations |                  1 |                 0 |
+--------------------------+--------------------+--------------------
+|                requests |                 19 |                 0 |
+--------------------------+--------------------+--------------------
+|            test-scripts |                 19 |                 0 |
+--------------------------+--------------------+--------------------
+|      prerequest-scripts |                  0 |                 0 |
+--------------------------+--------------------+--------------------
+|              assertions |                 45 |                 0 |
+--------------------------------------------------------------------
+| total run duration: 1710 ms                                      |
+--------------------------------------------------------------------
+| total data received: 5.49 KB (approx)                            |
+--------------------------------------------------------------------
+| average response time: 20 ms [min: 6 ms, max: 40 ms, s.d.: 7 ms] |
+--------------------------------------------------------------------
+
+$ docker exec eece-s9-1eecfd-s9 python -c "from common.db import fetch_one; print(fetch_one(\"SELECT incident_id FROM incidents WHERE title='S9 Demo Malware'\")['incident_id']); print(fetch_one(\"SELECT playbook_id FROM playbooks WHERE playbook_name='High malware playbook'\")['playbook_id'])"
+1
+3
+POST http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/3/actions -> 201
+$ docker exec eece-s9-1eecfd-s9 python -c "from common.db import fetch_all; import hashlib, json; tables=('incidents','playbooks','response_actions','response_action_history','notifications','logs'); state=[fetch_all(f'SELECT * FROM {table} ORDER BY 1') for table in tables]; print(hashlib.sha256(json.dumps(state,sort_keys=True).encode()).hexdigest())"
+54ad175ac982593432411ae5c2b5263d2b506f8c64c4545393a327d8b92c766e
+GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> 200
+GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> 200
+$ docker exec eece-s9-1eecfd-s9 python -c "from common.db import fetch_all; import hashlib, json; tables=('incidents','playbooks','response_actions','response_action_history','notifications','logs'); state=[fetch_all(f'SELECT * FROM {table} ORDER BY 1') for table in tables]; print(hashlib.sha256(json.dumps(state,sort_keys=True).encode()).hexdigest())"
+54ad175ac982593432411ae5c2b5263d2b506f8c64c4545393a327d8b92c766e
+Repeat recommendation bodies and database fingerprints match. No incident, playbook, action, history, notification or audit row changed.
+Observed True
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "03 S9 Controlled Server Error" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 03 S9 Controlled Server Error
+Sub-folder Controlled server failure
+
+  GET http://127.0.0.1:61351/Youssef-Al-Hajj-Youness/playbooks [500 INTERNAL SERVER ERROR, 237 B, 31 ms]
+  Pass  HTTP 500
+  Pass  Standard response envelope
+  Pass  Safe error body
+  -
+  | '{"request":"GET http://127.0.0.1:61351/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":500,"cache_
+  | control":null,"response":{"message":"Internal server e
+  | rror","status":"error"}}'
+  -
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  0 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                  3 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 128 ms                                        |
+---------------------------------------------------------------------
+| total data received: 53 B (approx)                                |
+---------------------------------------------------------------------
+| average response time: 31 ms [min: 31 ms, max: 31 ms, s.d.: 0 us] |
+---------------------------------------------------------------------
+
+Observed True
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "04 S9 Database Outage" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 04 S9 Database Outage
+Sub-folder Database unavailable
+
+  GET http://127.0.0.1:54484/Youssef-Al-Hajj-Youness/playbooks [503 SERVICE UNAVAILABLE, 248 B, 23 ms]
+  Pass  HTTP 503
+  Pass  Standard response envelope
+  Pass  Safe error body
+  -
+  | '{"request":"GET http://127.0.0.1:54484/Youssef-Al-Haj
+  | j-Youness/playbooks","input":null,"status":503,"cache_
+  | control":null,"response":{"message":"Playbook data sto
+  | re is unavailable","status":"error"}}'
+  -
+
+---------------------------------------------------------------------
+|                         |           executed |             failed |
+--------------------------+--------------------+---------------------
+|              iterations |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|                requests |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|            test-scripts |                  1 |                  0 |
+--------------------------+--------------------+---------------------
+|      prerequest-scripts |                  0 |                  0 |
+--------------------------+--------------------+---------------------
+|              assertions |                  3 |                  0 |
+---------------------------------------------------------------------
+| total run duration: 127 ms                                        |
+---------------------------------------------------------------------
+| total data received: 66 B (approx)                                |
+---------------------------------------------------------------------
+| average response time: 23 ms [min: 23 ms, max: 23 ms, s.d.: 0 us] |
+---------------------------------------------------------------------
+
+$ docker stop --timeout 5 eece-s9-1eecfd-s3
+eece-s9-1eecfd-s3
+$ postman collection run "postman\Security Incident System.postman_collection.json" -e C:\Users\LENOVO\AppData\Local\Temp\eece-s9-postman-phy0s6i_\environment.json -i "05 S9 Incident Service Outage" --no-report-events --disable-unicode --timeout-request 9000
+Running your collection...
+postman
+
+Security Incident System
+
+Folder Sprint II - S9 Security Playbooks / 05 S9 Incident Service Outage
+Sub-folder S3 unavailable
+
+  GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 [503 SERVICE UNAVAILABLE, 211 B, 4 s]
+  Pass  HTTP 503
+  Pass  Standard response envelope
+  Pass  Safe error body
+  -
+  | '{"request":"GET http://127.0.0.1:64423/Youssef-Al-Haj
+  | j-Youness/playbooks/recommendations/1","input":null,"s
+  | tatus":503,"cache_control":null,"response":{"message":
+  | "The incidents service is unavailable","status":"error
+  | "}}'
+  -
+
+---------------------------------------------------------------
+|                         |        executed |          failed |
+--------------------------+-----------------+------------------
+|              iterations |               1 |               0 |
+--------------------------+-----------------+------------------
+|                requests |               1 |               0 |
+--------------------------+-----------------+------------------
+|            test-scripts |               1 |               0 |
+--------------------------+-----------------+------------------
+|      prerequest-scripts |               0 |               0 |
+--------------------------+-----------------+------------------
+|              assertions |               3 |               0 |
+---------------------------------------------------------------
+| total run duration: 4.1 s                                   |
+---------------------------------------------------------------
+| total data received: 68 B (approx)                          |
+---------------------------------------------------------------
+| average response time: 4 s [min: 4 s, max: 4 s, s.d.: 0 us] |
+---------------------------------------------------------------
+
+$ docker start eece-s9-1eecfd-s3
+eece-s9-1eecfd-s3
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s3
+healthy
+Observed healthy
+GET http://127.0.0.1:64423/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> 200
+Recommendation recovered after S3 restart.
+$ docker stop --timeout 5 eece-s9-1eecfd-s9
+eece-s9-1eecfd-s9
+$ docker inspect --format {{.State.Status}} eece-s9-1eecfd-s9
+exited
+$ docker start eece-s9-1eecfd-s9
+eece-s9-1eecfd-s9
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+starting
+$ docker inspect --format {{.State.Health.Status}} eece-s9-1eecfd-s9
+healthy
+Observed healthy
+$ docker port eece-s9-1eecfd-s9 5009/tcp
+127.0.0.1:65452
+GET http://127.0.0.1:65452/Youssef-Al-Hajj-Youness/playbooks/3 -> 200
+GET http://127.0.0.1:65452/Youssef-Al-Hajj-Youness/playbooks/recommendations/1 -> 200
+S9 restart preserved the playbook, response action, action history and recommendation result.
+$ docker logs --tail 12 eece-s9-1eecfd-s9
+INFO:waitress:Serving on http://0.0.0.0:5009
+INFO:waitress:Serving on http://0.0.0.0:5009
+$ docker logs --tail 12 eece-s9-1eecfd-s3
+INFO:waitress:Serving on http://0.0.0.0:5003
+INFO:waitress:Serving on http://0.0.0.0:5003
+$ docker rm -f eece-s9-1eecfd-s9
+eece-s9-1eecfd-s9
+$ docker rm -f eece-s9-1eecfd-s3
+eece-s9-1eecfd-s3
+$ docker rm -f eece-s9-1eecfd-s1
+eece-s9-1eecfd-s1
+$ docker volume rm eece-s9-1eecfd-db
+eece-s9-1eecfd-db
+$ docker network rm eece-s9-1eecfd-net
+eece-s9-1eecfd-net
+S9 Docker, S1 authentication, S3 integration and all five Postman stages passed.
