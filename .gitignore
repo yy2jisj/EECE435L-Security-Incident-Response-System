@@ -14,3 +14,20 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Sprint II - Service 1 build, test and container files
+user_service/target/
+user_service/.pybuilder/
+.pytest_cache/
+.coverage
+user_service/.env.service1
+
+# Sprint II - Service 2 build, test and container files
+asset_service/target/
+asset_service/.pybuilder/
+asset_service/.env.service2
+
+# Sprint II - Service 7 build, test and container files
+vulnerability_service/target/
+vulnerability_service/.pybuilder/
+vulnerability_service/.env.service7

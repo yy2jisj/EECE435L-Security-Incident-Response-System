@@ -1,0 +1,17 @@
+# Build context is the project root; send only what Service 1 needs.
+*
+!common/
+!database/__init__.py
+!database/init_db.py
+!database/migrate_notifications.py
+!database/migrate_playbooks.py
+!database/schema.sql
+!user_service/
+user_service/tests/
+user_service/target/
+user_service/.pybuilder/
+user_service/profiling/
+user_service/.env*
+**/__pycache__
+**/*.pyc
+**/*.db

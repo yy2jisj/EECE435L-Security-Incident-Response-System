@@ -1,0 +1,14 @@
+Service 2 profiling: before vs after (same workload, same machine)
+
+scenario      before ms/req     after ms/req    change
+detail                2.143            1.294    -39.6%
+search                1.914            1.852     -3.2%
+create                2.711            1.240    -54.3%
+update                2.573            1.241    -51.8%
+reject                0.544            0.538     -1.1%
+list                 22.143           19.762    -10.8%
+
+workload wall time (s)            1.451 ->    0.900  -38.0%
+cProfile total time (s)           1.646 ->    1.073  -34.8%
+GET /assets RSS increase           7.41 ->     7.33 MiB  -1.1%
+GET /assets tracemalloc peak       7.90 ->     7.90 MiB  +0.0%

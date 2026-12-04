@@ -1,0 +1,12 @@
+Service 1 profiling: before vs after (same workload, same machine)
+
+scenario      before ms/req     after ms/req    change
+lookup                2.142            0.884    -58.7%
+login                43.544           42.791     -1.7%
+conflict             40.094            0.533    -98.7%
+list                 61.958           51.561    -16.8%
+
+workload wall time (s)          3.026 ->    1.395  -53.9%
+cProfile total time (s)         3.137 ->    1.478  -52.9%
+GET /users RSS increase         27.33 ->    23.64 MiB  -13.5%
+GET /users tracemalloc peak     22.37 ->    22.14 MiB  -1.0%

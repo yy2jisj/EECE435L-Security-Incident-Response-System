@@ -1,0 +1,50 @@
+RSS before the first GET /assets:      86.0 MiB
+RSS peak during the first GET /assets: 93.4 MiB
+RSS increase:                          7.4 MiB
+tracemalloc peak during GET /assets:   7.9 MiB
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/profiling/sprint1_baseline/app.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    83   100.34 MiB   100.34 MiB           1   @app.get("/assets/AdamYahya")
+    84                                         @roles_required(config.ROLE_ADMIN, config.ROLE_AUDITOR, service=SERVICE)
+    85                                         def get_all_assets():
+    86   101.12 MiB   101.12 MiB           1       return success_response("Assets retrieved successfully", repository.get_all())
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/profiling/sprint1_baseline/repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    38   100.34 MiB   100.34 MiB           1   def get_all():
+    39   101.12 MiB   101.12 MiB           1       return fetch_all(SELECT_ASSET + " ORDER BY a.asset_id")
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/common/db.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    22   100.34 MiB   100.34 MiB           1   def fetch_all(query, params=(), conn=None):
+    23                                             """Run a SELECT and return every row as a list of dictionaries.
+    24                                         
+    25                                             :param query: SQL text with ``?`` placeholders.
+    26                                             :param params: values for the placeholders.
+    27                                             :param conn: optional open connection (to share one transaction).
+    28                                             """
+    29   100.34 MiB     0.00 MiB           1       if conn is not None:
+    30                                                 return [dict(row) for row in conn.execute(query, params).fetchall()]
+    31   101.12 MiB    -0.02 MiB           2       with get_connection() as own:
+    32   101.14 MiB     0.80 MiB        5001           return [dict(row) for row in own.execute(query, params).fetchall()]
+
+
+Filename: /Users/aazelmac/Desktop/Fall 2026/ECE 435L/Proj-Sprint1/asset_service/profiling/workload.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   175   100.33 MiB   100.33 MiB           1       def list(self, count=N_LISTS):
+   176   101.12 MiB     0.00 MiB           2           for _ in range(count):
+   177   101.12 MiB   101.12 MiB           1               response = self.client.get("/assets/AdamYahya", headers=self.admin)
+   178   101.12 MiB     0.00 MiB           1               assert response.status_code == 200, response.status_code
+   179   101.12 MiB     0.00 MiB           1               assert len(response.get_json()["data"]) >= self.assets
+
+
